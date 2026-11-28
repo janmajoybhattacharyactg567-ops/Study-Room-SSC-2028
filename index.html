@@ -27,6 +27,7 @@
     }
     ::-webkit-scrollbar {
       width: 6px;
+      height: 6px;
     }
     ::-webkit-scrollbar-track {
       background: #0b0f19;
@@ -53,17 +54,17 @@
       </div>
 
       <div class="flex items-center gap-2 flex-wrap">
-        <button onclick="openAiModal()" class="gradient-btn text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-2 shadow-md shadow-indigo-500/20 transition cursor-pointer">
+        <button type="button" onclick="openAiModal()" class="gradient-btn text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-2 shadow-md shadow-indigo-500/20 transition cursor-pointer">
           <i class="fa-solid fa-robot"></i>
           <span>AI Hub</span>
         </button>
 
-        <button id="activityLogNavBtn" onclick="openActivityLogModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl flex items-center gap-2 transition cursor-pointer">
+        <button type="button" id="activityLogNavBtn" onclick="openActivityLogModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl flex items-center gap-2 transition cursor-pointer">
           <i class="fa-solid fa-clock-rotate-left text-indigo-400"></i>
           <span>Activity Log</span>
         </button>
 
-        <button id="roleSwitchBtn" onclick="openRoleModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl flex items-center gap-2 transition cursor-pointer">
+        <button type="button" id="roleSwitchBtn" onclick="openRoleModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl flex items-center gap-2 transition cursor-pointer">
           <i id="roleIcon" class="fa-solid fa-user-graduate text-emerald-400"></i>
           <span id="roleLabel">Student Member</span>
         </button>
@@ -95,12 +96,12 @@
         </div>
         <div class="flex justify-between items-center py-1.5">
           <span class="text-slate-400">Database Status:</span>
-          <span id="dbStatusBadge" class="font-semibold text-amber-400">Checking / Ready</span>
+          <span id="dbStatusBadge" class="font-semibold text-emerald-400">Local Storage Ready</span>
         </div>
       </div>
     </section>
 
-    <!-- Admin Control Panel -->
+    <!-- Admin Control Panel (Visible when Admin Mode is active) -->
     <section id="adminPanelSection" class="hidden glass-card rounded-2xl p-5 border-2 border-amber-500/40 shadow-xl space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div class="flex items-center gap-2.5">
@@ -109,12 +110,17 @@
           </div>
           <div>
             <h2 class="text-base font-bold text-amber-300">Admin Control Panel</h2>
-            <p class="text-xs text-slate-400">Manage batch notices, resources, Gemini model & API key, and Supabase</p>
+            <p class="text-xs text-slate-400">Full control: publish/delete notices, delete any resource, view logs, configure Gemini & Supabase</p>
           </div>
         </div>
-        <button onclick="logoutAdmin()" class="text-xs bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">
-          Exit Admin Mode
-        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openActivityLogModal()" class="text-xs bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/30 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">
+            View Activity Log
+          </button>
+          <button type="button" onclick="logoutAdmin()" class="text-xs bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">
+            Exit Admin Mode
+          </button>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -125,7 +131,7 @@
           </h3>
           <input id="noticeTitleInput" type="text" placeholder="Notice Title (e.g., Physics Ch. 8 Optics Quiz)" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500" />
           <textarea id="noticeBodyInput" rows="2" placeholder="Notice details..." class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-indigo-500"></textarea>
-          <button onclick="addBatchNotice()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs py-2 rounded-lg transition cursor-pointer">
+          <button type="button" onclick="addBatchNotice()" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs py-2 rounded-lg transition cursor-pointer">
             Publish Notice
           </button>
         </div>
@@ -146,7 +152,7 @@
             <input id="sbUrlInput" type="text" placeholder="Supabase URL" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
             <input id="sbKeyInput" type="password" placeholder="Supabase Anon Key" class="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
           </div>
-          <button onclick="saveSystemSettings()" class="w-full gradient-btn text-white font-bold text-xs py-2 rounded-lg transition cursor-pointer">
+          <button type="button" onclick="saveSystemSettings()" class="w-full gradient-btn text-white font-bold text-xs py-2 rounded-lg transition cursor-pointer">
             Save Configuration
           </button>
         </div>
@@ -171,23 +177,47 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-lg font-bold text-white">Study Materials & Resources</h2>
-          <p class="text-xs text-slate-400">Filter by subject or submit helpful notes & links for SSC 2028</p>
+          <p class="text-xs text-slate-400">Browse by All, Images, Videos, Documents, or Links — or filter by SSC subject</p>
         </div>
-        <button onclick="openSubmitModal()" class="gradient-btn text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-2 shadow-md cursor-pointer">
+        <button type="button" onclick="openSubmitModal()" class="gradient-btn text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-2 shadow-md cursor-pointer">
           <i class="fa-solid fa-plus"></i>
           <span>Submit Resource</span>
         </button>
       </div>
 
+      <!-- Resource Category Tabs: All | Images | Videos | Documents | Links -->
+      <div class="flex items-center gap-2 overflow-x-auto pb-1 border-b border-slate-800/80" id="tabFilters">
+        <button type="button" onclick="filterByTab('All')" data-tab="All" class="tab-pill bg-indigo-600 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-layer-group"></i>
+          <span>All</span>
+        </button>
+        <button type="button" onclick="filterByTab('Images')" data-tab="Images" class="tab-pill bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-image text-emerald-400"></i>
+          <span>Images</span>
+        </button>
+        <button type="button" onclick="filterByTab('Videos')" data-tab="Videos" class="tab-pill bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-video text-rose-400"></i>
+          <span>Videos</span>
+        </button>
+        <button type="button" onclick="filterByTab('Documents')" data-tab="Documents" class="tab-pill bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-file-lines text-amber-400"></i>
+          <span>Documents</span>
+        </button>
+        <button type="button" onclick="filterByTab('Links')" data-tab="Links" class="tab-pill bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
+          <i class="fa-solid fa-link text-sky-400"></i>
+          <span>Links</span>
+        </button>
+      </div>
+
       <!-- Subject Filter Pills -->
       <div class="flex items-center gap-2 overflow-x-auto pb-1" id="subjectFilters">
-        <button onclick="filterResources('All')" data-filter="All" class="filter-pill bg-indigo-600 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full cursor-pointer">All</button>
-        <button onclick="filterResources('Physics')" data-filter="Physics" class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3.5 py-1.5 rounded-full cursor-pointer">Physics</button>
-        <button onclick="filterResources('Chemistry')" data-filter="Chemistry" class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3.5 py-1.5 rounded-full cursor-pointer">Chemistry</button>
-        <button onclick="filterResources('General Math')" data-filter="General Math" class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3.5 py-1.5 rounded-full cursor-pointer">General Math</button>
-        <button onclick="filterResources('Higher Math')" data-filter="Higher Math" class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3.5 py-1.5 rounded-full cursor-pointer">Higher Math</button>
-        <button onclick="filterResources('Biology')" data-filter="Biology" class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3.5 py-1.5 rounded-full cursor-pointer">Biology</button>
-        <button onclick="filterResources('ICT')" data-filter="ICT" class="filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3.5 py-1.5 rounded-full cursor-pointer">ICT</button>
+        <button type="button" onclick="filterBySubject('All')" data-filter="All" class="filter-pill bg-indigo-500/30 border border-indigo-500/50 text-indigo-200 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer">All Subjects</button>
+        <button type="button" onclick="filterBySubject('Physics')" data-filter="Physics" class="filter-pill bg-slate-800/80 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer">Physics</button>
+        <button type="button" onclick="filterBySubject('Chemistry')" data-filter="Chemistry" class="filter-pill bg-slate-800/80 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer">Chemistry</button>
+        <button type="button" onclick="filterBySubject('General Math')" data-filter="General Math" class="filter-pill bg-slate-800/80 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer">General Math</button>
+        <button type="button" onclick="filterBySubject('Higher Math')" data-filter="Higher Math" class="filter-pill bg-slate-800/80 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer">Higher Math</button>
+        <button type="button" onclick="filterBySubject('Biology')" data-filter="Biology" class="filter-pill bg-slate-800/80 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer">Biology</button>
+        <button type="button" onclick="filterBySubject('ICT')" data-filter="ICT" class="filter-pill bg-slate-800/80 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer">ICT</button>
       </div>
 
       <!-- Resources List -->
@@ -199,7 +229,6 @@
   <!-- ==================== AI CHAT BOX HUB MODAL ==================== -->
   <div id="aiModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3">
     <div class="glass-card w-full max-w-lg rounded-2xl border border-indigo-500/30 shadow-2xl flex flex-col max-h-[90vh] overflow-hidden">
-      <!-- Modal Header -->
       <div class="p-4 border-b border-slate-800 flex items-center justify-between">
         <div class="flex items-center gap-3">
           <div class="w-9 h-9 rounded-xl gradient-btn flex items-center justify-center text-white">
@@ -207,36 +236,33 @@
           </div>
           <div>
             <h3 class="text-sm font-bold text-white">AI Chat Box Hub</h3>
-            <p id="aiSubtitle" class="text-[11px] text-slate-400">Any topic • Multi-source synthesis (Wikipedia, Wikipedia Bangla, Open Library, Physics/Math/Code/General)</p>
+            <p class="text-[11px] text-slate-400">Any topic • Multi-source synthesis & live Gemini AI</p>
           </div>
         </div>
-        <button onclick="closeAiModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
+        <button type="button" onclick="closeAiModal()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <!-- Mode Switcher -->
       <div class="p-3 bg-slate-900/60 border-b border-slate-800 grid grid-cols-2 gap-2">
-        <button id="modeOnlineBtn" onclick="setAiMode('online')" class="gradient-btn text-white text-xs font-bold py-2.5 px-3 rounded-xl transition cursor-pointer">
+        <button type="button" id="modeOnlineBtn" onclick="setAiMode('online')" class="gradient-btn text-white text-xs font-bold py-2.5 px-3 rounded-xl transition cursor-pointer">
           Gemini AI (Online)
         </button>
-        <button id="modeOfflineBtn" onclick="setAiMode('offline')" class="bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer">
+        <button type="button" id="modeOfflineBtn" onclick="setAiMode('offline')" class="bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer">
           <i class="fa-solid fa-microchip text-indigo-400"></i>
           <span>Local AI Pro (Offline)</span>
         </button>
       </div>
 
-      <!-- Chat History -->
       <div id="chatMessages" class="flex-1 overflow-y-auto p-4 space-y-3 text-sm">
         <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-3.5 text-slate-200 text-xs leading-relaxed">
           <div class="font-bold text-indigo-400 mb-1">Study Room Assistant</div>
-          Ask me anything—about this assistant or portal, SSC subjects, science, history, coding, or general topics. In <b>Local AI Pro</b>, I pull quick multi-source answers from built-in references, live Wikipedia/Open Library (when online), and topic breakdowns in seconds. In <b>Gemini AI</b>, add your API key in the Admin Panel for live model answers (using <code class="text-indigo-300">gemini-3.8-flash</code> or Gemini 4 models—never deprecated 2.5 Flash).
+          Ask me anything—about this portal, SSC Physics/Chemistry/Math/Biology/ICT, history, coding, or general topics.
         </div>
       </div>
 
-      <!-- Chat Input -->
       <form onsubmit="handleChatSubmit(event)" class="p-3 border-t border-slate-800 bg-slate-900/80 flex items-center gap-2">
-        <input id="chatInput" type="text" required placeholder="Ask about anything (who made this, reflection, DNA, Python, Bangladesh history)..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
+        <input id="chatInput" type="text" required placeholder="Ask about anything..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
         <button type="submit" class="gradient-btn text-white text-xs font-bold px-4 py-2.5 rounded-xl flex items-center gap-1.5 cursor-pointer">
           <span>Send</span>
           <i class="fa-solid fa-paper-plane"></i>
@@ -250,17 +276,18 @@
     <div class="glass-card w-full max-w-sm rounded-2xl p-5 border border-slate-700 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-white">Switch Role / Admin Access</h3>
-        <button onclick="closeRoleModal()" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" onclick="closeRoleModal()" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <p class="text-xs text-slate-300 leading-relaxed">
-        Enter the Admin Passcode to unlock the <b>Admin Control Panel</b>, delete resources, and manage batch notices. (Default passcode: <code class="bg-slate-800 px-1.5 py-0.5 rounded text-amber-300">ssc2028admin</code>)
+        Enter the Admin Passcode to unlock the <b>Admin Control Panel</b>, manage notices, delete resources, and configure settings.<br/>
+        Default passcode: <code class="bg-slate-800 px-1.5 py-0.5 rounded text-amber-300">ssc2028admin</code>
       </p>
-      <input id="adminPasscodeInput" type="password" placeholder="Enter Admin Passcode" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500" />
+      <input id="adminPasscodeInput" type="password" placeholder="Enter Admin Passcode" onkeydown="if(event.key==='Enter') verifyAdminPasscode()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-amber-500" />
       <div class="flex gap-2">
-        <button onclick="verifyAdminPasscode()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs py-2.5 rounded-xl cursor-pointer">
+        <button type="button" onclick="verifyAdminPasscode()" class="flex-1 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs py-2.5 rounded-xl cursor-pointer">
           Unlock Admin Panel
         </button>
-        <button onclick="closeRoleModal()" class="px-4 py-2.5 bg-slate-800 text-slate-300 text-xs font-semibold rounded-xl cursor-pointer">
+        <button type="button" onclick="closeRoleModal()" class="px-4 py-2.5 bg-slate-800 text-slate-300 text-xs font-semibold rounded-xl cursor-pointer">
           Cancel
         </button>
       </div>
@@ -276,8 +303,8 @@
           <h3 class="text-base font-bold text-white">Portal Activity Log</h3>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="clearActivityLog()" class="text-xs text-rose-400 hover:underline cursor-pointer">Clear</button>
-          <button onclick="closeActivityLogModal()" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+          <button type="button" onclick="clearActivityLog()" class="text-xs text-rose-400 hover:underline cursor-pointer">Clear</button>
+          <button type="button" onclick="closeActivityLogModal()" class="w-7 h-7 rounded-lg bg-slate-800 text-slate-300 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
         </div>
       </div>
       <div id="activityLogList" class="flex-1 overflow-y-auto space-y-2 text-xs"></div>
@@ -289,21 +316,29 @@
     <div class="glass-card w-full max-w-md rounded-2xl p-5 border border-slate-700 space-y-3.5">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-white">Submit Study Resource</h3>
-        <button onclick="closeSubmitModal()" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" onclick="closeSubmitModal()" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <input id="resTitle" type="text" placeholder="Resource Title (e.g., Reflection of Light Notes)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-      <select id="resSubject" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
-        <option value="Physics">Physics</option>
-        <option value="Chemistry">Chemistry</option>
-        <option value="General Math">General Math</option>
-        <option value="Higher Math">Higher Math</option>
-        <option value="Biology">Biology</option>
-        <option value="ICT">ICT</option>
-      </select>
-      <input id="resUrl" type="url" placeholder="Google Drive / PDF / YouTube Link (https://...)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+      <input id="resTitle" type="text" placeholder="Resource Title (e.g., Reflection Ray Diagram)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+      <div class="grid grid-cols-2 gap-2">
+        <select id="resTab" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+          <option value="Images">Images</option>
+          <option value="Videos">Videos</option>
+          <option value="Documents">Documents</option>
+          <option value="Links">Links</option>
+        </select>
+        <select id="resSubject" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+          <option value="Physics">Physics</option>
+          <option value="Chemistry">Chemistry</option>
+          <option value="General Math">General Math</option>
+          <option value="Higher Math">Higher Math</option>
+          <option value="Biology">Biology</option>
+          <option value="ICT">ICT</option>
+        </select>
+      </div>
+      <input id="resUrl" type="url" placeholder="Direct URL (https://...)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
       <input id="resAuthor" type="text" placeholder="Your Name / Roll" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
       <textarea id="resDesc" rows="2" placeholder="Short description..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white"></textarea>
-      <button onclick="submitResource()" class="w-full gradient-btn text-white font-bold text-xs py-2.5 rounded-xl cursor-pointer">
+      <button type="button" onclick="submitResource()" class="w-full gradient-btn text-white font-bold text-xs py-2.5 rounded-xl cursor-pointer">
         Save & Publish Resource
       </button>
     </div>
@@ -312,12 +347,12 @@
   <script>
     // ==================== STATE & STORAGE ====================
     const ADMIN_PASSCODE = "ssc2028admin";
-    // Never default to deprecated gemini-2.5-flash
     const VALID_DEFAULT_MODEL = "gemini-3.8-flash";
 
     let isAdmin = localStorage.getItem("ssc_is_admin") === "true";
     let aiMode = "online";
-    let currentFilter = "All";
+    let currentTab = "All";
+    let currentSubject = "All";
 
     let notices = JSON.parse(localStorage.getItem("ssc_notices")) || [
       {
@@ -332,9 +367,10 @@
       }
     ];
 
-    let resources = JSON.parse(localStorage.getItem("ssc_resources")) || [
+    let resources = JSON.parse(localStorage.getItem("ssc_resources_v2")) || [
       {
         id: 101,
+        tab: "Documents",
         title: "Physics Ch. 8 — Reflection of Light Complete Sheet",
         subject: "Physics",
         url: "https://drive.google.com",
@@ -343,14 +379,34 @@
       },
       {
         id: 102,
-        title: "Physics Ch. 2 — Motion Equations & Graphs",
+        tab: "Images",
+        title: "Concave & Convex Mirror Ray Diagrams (HD Chart)",
         subject: "Physics",
-        url: "https://drive.google.com",
-        description: "All kinematic equations (v = u + at, s = ut + 0.5at²) with solved creative questions.",
-        author: "Batch Academic Team"
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Concave_mirror_ray_diagram.svg/640px-Concave_mirror_ray_diagram.svg.png",
+        description: "High-resolution labeled image showing principal focus, center of curvature, and real/virtual image positions.",
+        author: "Optics Lab"
       },
       {
         id: 103,
+        tab: "Videos",
+        title: "SSC Physics Ch. 2 — Equations of Motion Explained",
+        subject: "Physics",
+        url: "https://www.youtube.com",
+        description: "Step-by-step video walkthrough of v = u + at, s = ut + 0.5at² and board math problems.",
+        author: "Batch Video Hub"
+      },
+      {
+        id: 104,
+        tab: "Links",
+        title: "NCTB Official SSC Class 9-10 Textbooks Portal",
+        subject: "ICT",
+        url: "https://nctb.gov.bd",
+        description: "Direct link to official NCTB PDF textbooks and syllabus resources for SSC 2028.",
+        author: "Admin"
+      },
+      {
+        id: 105,
+        tab: "Documents",
         title: "Chemistry Ch. 4 — Periodic Table & Electron Configuration",
         subject: "Chemistry",
         url: "https://drive.google.com",
@@ -358,12 +414,13 @@
         author: "SSC 2028 Prep"
       },
       {
-        id: 104,
-        title: "Higher Math — Quadratic Equations & Algebraic Expressions",
-        subject: "Higher Math",
-        url: "https://drive.google.com",
-        description: "Discriminant rules, nature of roots, and board standard problem solutions.",
-        author: "Math Club"
+        id: 106,
+        tab: "Images",
+        title: "Periodic Table Color-Coded Reference Chart",
+        subject: "Chemistry",
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Simple_Periodic_Table_Chart-en.svg/800px-Simple_Periodic_Table_Chart-en.svg.png",
+        description: "Quick visual chart of all 118 elements with atomic numbers and blocks.",
+        author: "Chemistry Club"
       }
     ];
 
@@ -371,13 +428,13 @@
 
     function logActivity(action) {
       const entry = {
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
         date: new Date().toLocaleDateString(),
         role: isAdmin ? "Admin" : "Student Member",
         action: action
       };
       activityLogs.unshift(entry);
-      if (activityLogs.length > 50) activityLogs.pop();
+      if (activityLogs.length > 60) activityLogs.pop();
       localStorage.setItem("ssc_activity_logs", JSON.stringify(activityLogs));
       renderActivityLog();
     }
@@ -411,12 +468,12 @@
           statusEl.className = "font-semibold text-emerald-400";
           fetchSupabaseResources();
         } catch (e) {
-          statusEl.textContent = "Local Storage Mode";
-          statusEl.className = "font-semibold text-indigo-400";
+          statusEl.textContent = "Local Storage Ready";
+          statusEl.className = "font-semibold text-emerald-400";
         }
       } else {
-        statusEl.textContent = "Local Storage Active (Configure Supabase in Admin)";
-        statusEl.className = "font-semibold text-indigo-400";
+        statusEl.textContent = "Local Storage Ready";
+        statusEl.className = "font-semibold text-emerald-400";
       }
     }
 
@@ -425,7 +482,7 @@
       const { data, error } = await supabaseClient.from("resources").select("*").order("id", { ascending: false });
       if (!error && data && data.length > 0) {
         resources = data;
-        localStorage.setItem("ssc_resources", JSON.stringify(resources));
+        localStorage.setItem("ssc_resources_v2", JSON.stringify(resources));
         renderResources();
       }
     }
@@ -437,70 +494,59 @@
         topic: "About Study Room SSC 2028 & AI Assistant",
         source: "Portal Internal Knowledge",
         body:
-          "• **What this is:** The **Study Room SSC 2028** study hub—built for SSC 2028 students to organize notes, share study links, view batch notices, check activity logs, and ask questions.
-" +
-          "• **How AI works here:** Supports **Gemini AI (Online)** (configurable with your API key using current models like `gemini-3.8-flash` or Gemini 4 models) and **Local AI Pro** (instant local knowledge + live multi-source lookup from Wikipedia, Bangla Wikipedia, and Open Library when online)."
+          "• **What this is:** The **Study Room SSC 2028** study hub—built for SSC 2028 students to organize Images, Videos, Documents, and Links, view batch notices, check activity logs, and ask questions.\n" +
+          "• **How AI works here:** Supports **Gemini AI (Online)** (configurable with your API key using `gemini-3.8-flash` or Gemini 4 models) and **Local AI Pro** (instant built-in notes + live multi-source lookup from English Wikipedia, Bangla Wikipedia, and Open Library)."
       },
       {
         keys: ["reflection", "mirror", "concave", "convex", "incident", "reflected", "প্রতিফলন", "দর্পণ"],
         topic: "Reflection of Light (SSC Physics)",
         source: "SSC Physics & Optics Reference",
         body:
-          "• **Definition:** Bouncing back of light into the same medium after striking a surface.
-" +
-          "• **Laws:** Angle of incidence equals angle of reflection ($\angle i = \angle r$); incident ray, reflected ray, and normal lie in one plane.
-" +
-          "• **Key Formulas:** Focal length $f = R/2$, mirror equation $\frac{1}{f} = \frac{1}{u} + \frac{1}{v}$, magnification $m = -\frac{v}{u}$."
+          "• **Definition:** Bouncing back of light into the same medium after striking a surface.\n" +
+          "• **Laws:** Angle of incidence equals angle of reflection (∠i = ∠r); incident ray, reflected ray, and normal lie in one plane.\n" +
+          "• **Key Formulas:** Focal length f = R/2, mirror equation 1/f = 1/u + 1/v, magnification m = -v/u."
       },
       {
         keys: ["refraction", "snell", "lens", "refractive index", "প্রতিসরণ", "লেন্স"],
         topic: "Refraction of Light & Lenses",
         source: "SSC Physics & Optics Reference",
         body:
-          "• **Definition:** Bending of light when passing obliquely between media of different optical densities.
-" +
-          "• **Snell's Law:** $\frac{\sin i}{\sin r} = \mu$ (refractive index).
-" +
-          "• **Lens Power:** $P = \frac{1}{f}$ (in meters), measured in Dioptres (D)."
+          "• **Definition:** Bending of light when passing obliquely between media of different optical densities.\n" +
+          "• **Snell's Law:** sin(i) / sin(r) = μ (refractive index).\n" +
+          "• **Lens Power:** P = 1/f (in meters), measured in Dioptres (D)."
       },
       {
         keys: ["motion", "velocity", "acceleration", "kinematic", "speed", "displacement", "গতি", "বেগ", "ত্বরণ"],
         topic: "Motion & Kinematics",
         source: "SSC Physics Mechanics Reference",
         body:
-          "• **Core Equations:** $v = u + at$, $s = \frac{u+v}{2}t$, $s = ut + \frac{1}{2}at^2$, $v^2 = u^2 + 2as$.
-" +
-          "• **Acceleration:** $a = \frac{v - u}{t}$ ($\text{m/s}^2$)."
+          "• **Core Equations:** v = u + at, s = ((u+v)/2)t, s = ut + 0.5at², v² = u² + 2as.\n" +
+          "• **Acceleration:** a = (v - u) / t (m/s²)."
       },
       {
         keys: ["force", "newton", "momentum", "inertia", "friction", "বল", "ভরবেগ"],
         topic: "Force & Newton's Laws",
         source: "SSC Physics Mechanics Reference",
         body:
-          "• **1st Law:** Inertia keeps an object at rest or uniform velocity unless acted on by net force.
-" +
-          "• **2nd Law:** $F = ma$ (Newtons, $\text{N}$).
-" +
-          "• **3rd Law:** Equal and opposite action-reaction pairs ($F_1 = -F_2$)."
+          "• **1st Law:** Inertia keeps an object at rest or uniform velocity unless acted on by net force.\n" +
+          "• **2nd Law:** F = ma (Newtons, N).\n" +
+          "• **3rd Law:** Equal and opposite action-reaction pairs (F₁ = -F₂)."
       },
       {
         keys: ["work", "power", "energy", "kinetic", "potential", "কাজ", "ক্ষমতা", "শক্তি"],
         topic: "Work, Power & Energy",
         source: "SSC Physics Reference",
         body:
-          "• **Work:** $W = Fs\cos\theta$ (Joules, $\text{J}$).
-" +
-          "• **Kinetic & Potential Energy:** $E_k = \frac{1}{2}mv^2$, $E_p = mgh$.
-" +
-          "• **Power:** $P = W/t$ (Watts, $\text{W}$)."
+          "• **Work:** W = F·s·cosθ (Joules, J).\n" +
+          "• **Kinetic & Potential Energy:** Ek = 0.5mv², Ep = mgh.\n" +
+          "• **Power:** P = W/t (Watts, W)."
       },
       {
         keys: ["bond", "ionic", "covalent", "valency", "electron", "periodic", "chemistry", "রাসায়নিক বন্ধন"],
         topic: "Chemistry: Bonding & Periodic Table",
         source: "SSC Chemistry Reference",
         body:
-          "• **Ionic vs. Covalent:** Electron transfer (metal + non-metal, e.g., $\text{NaCl}$) vs. shared electron pairs (e.g., $\text{H}_2\text{O}$).
-" +
+          "• **Ionic vs. Covalent:** Electron transfer (metal + non-metal, e.g., NaCl) vs. shared electron pairs (e.g., H₂O).\n" +
           "• **Periodic Trends:** Atomic radius decreases across a period and increases down a group."
       },
       {
@@ -508,18 +554,16 @@
         topic: "Mathematics: Quadratics & Trigonometry",
         source: "SSC Math Reference",
         body:
-          "• **Quadratic Formula:** $x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$ for $ax^2 + bx + c = 0$.
-" +
-          "• **Identities:** $\sin^2\theta + \cos^2\theta = 1$, $\sec^2\theta - \tan^2\theta = 1$."
+          "• **Quadratic Formula:** x = (-b ± √(b² - 4ac)) / 2a for ax² + bx + c = 0.\n" +
+          "• **Identities:** sin²θ + cos²θ = 1, sec²θ - tan²θ = 1."
       },
       {
         keys: ["cell", "mitosis", "meiosis", "dna", "photosynthesis", "biology", "কোষ", "সালোকসংশ্লেষণ"],
         topic: "Biology: Cells, Genetics & Photosynthesis",
         source: "SSC Biology Reference",
         body:
-          "• **Mitosis vs. Meiosis:** Mitosis produces two identical $2n$ cells; meiosis produces four $n$ cells.
-" +
-          "• **Photosynthesis:** Converts light energy, $\text{CO}_2$, and $\text{H}_2\text{O}$ into glucose and $\text{O}_2$."
+          "• **Mitosis vs. Meiosis:** Mitosis produces two identical 2n cells; meiosis produces four n cells.\n" +
+          "• **Photosynthesis:** Converts light energy, CO₂, and H₂O into glucose and O₂."
       }
     ];
 
@@ -570,53 +614,45 @@
       const sections = [];
 
       if (localMatch) {
-        sections.push(`**${localMatch.topic}** *(${localMatch.source})*
-${localMatch.body}`);
+        sections.push("**" + localMatch.topic + "** *(" + localMatch.source + ")*\n" + localMatch.body);
       }
 
       const encoded = encodeURIComponent(cleanSubject);
       const [enWiki, bnWiki, openLib] = await Promise.all([
-        fetchWithTimeout(`https://en.wikipedia.org/api/rest_v1/page/summary/${encoded}`),
-        fetchWithTimeout(`https://bn.wikipedia.org/api/rest_v1/page/summary/${encoded}`),
-        fetchWithTimeout(`https://openlibrary.org/search.json?q=${encoded}&limit=2`)
+        fetchWithTimeout("https://en.wikipedia.org/api/rest_v1/page/summary/" + encoded),
+        fetchWithTimeout("https://bn.wikipedia.org/api/rest_v1/page/summary/" + encoded),
+        fetchWithTimeout("https://openlibrary.org/search.json?q=" + encoded + "&limit=2")
       ]);
 
       if (enWiki && enWiki.extract && enWiki.type !== "disambiguation") {
         const title = enWiki.title || cleanSubject;
         const summary = enWiki.extract.length > 520 ? enWiki.extract.slice(0, 520).trim() + "..." : enWiki.extract;
-        sections.push(`**Encyclopedia Summary — ${title}** *(English Wikipedia)*
-${summary}`);
+        sections.push("**Encyclopedia Summary — " + title + "** *(English Wikipedia)*\n" + summary);
       }
 
       if (bnWiki && bnWiki.extract && bnWiki.type !== "disambiguation") {
         const bnTitle = bnWiki.title || cleanSubject;
         const bnSummary = bnWiki.extract.length > 360 ? bnWiki.extract.slice(0, 360).trim() + "..." : bnWiki.extract;
-        sections.push(`**বাংলা বিশ্বকোষ — ${bnTitle}** *(Bangla Wikipedia)*
-${bnSummary}`);
+        sections.push("**বাংলা বিশ্বকোষ — " + bnTitle + "** *(Bangla Wikipedia)*\n" + bnSummary);
       }
 
       if (openLib && Array.isArray(openLib.docs) && openLib.docs.length > 0) {
         const topBooks = openLib.docs
           .slice(0, 2)
           .map(d => {
-            const author = Array.isArray(d.author_name) && d.author_name[0] ? ` by ${d.author_name[0]}` : "";
-            const yr = d.first_publish_year ? ` (${d.first_publish_year})` : "";
-            return `"${d.title}"${author}${yr}`;
+            const author = Array.isArray(d.author_name) && d.author_name[0] ? " by " + d.author_name[0] : "";
+            const yr = d.first_publish_year ? " (" + d.first_publish_year + ")" : "";
+            return '"' + d.title + '"' + author + yr;
           })
           .join("; ");
-        sections.push(`**Reference Books** *(Open Library)*
-Relevant titles for **${cleanSubject}**: ${topBooks}.`);
+        sections.push("**Reference Books** *(Open Library)*\nRelevant titles for **" + cleanSubject + "**: " + topBooks + ".");
       }
 
       if (sections.length === 0) {
-        return `**Topic:** ${cleanSubject}
-
-No network or encyclopedia result returned right now, and "${cleanSubject}" wasn't in the compact built-in list. Check your internet connection for live multi-source lookup, or add a Gemini API key in the **Admin Control Panel** for full AI answers on any topic.`;
+        return "**Topic:** " + cleanSubject + "\n\nNo network or encyclopedia result returned right now, and \"" + cleanSubject + "\" wasn't in the compact built-in list. Check your internet connection for live multi-source lookup, or add a Gemini API key in the **Admin Control Panel** for full AI answers on any topic.";
       }
 
-      return sections.join("
-
-");
+      return sections.join("\n\n");
     }
 
     async function handleChatSubmit(e) {
@@ -627,12 +663,12 @@ No network or encyclopedia result returned right now, and "${cleanSubject}" wasn
 
       appendChatBubble("You", question, true);
       inputEl.value = "";
-      logActivity(`Asked AI (${aiMode}): "${question}"`);
+      logActivity("Asked AI (" + aiMode + "): \"" + question + "\"");
 
       const activeModel = getSelectedGeminiModel();
       const loadingId = "loading-" + Date.now();
       appendChatBubble(
-        aiMode === "online" ? `Gemini AI (${activeModel})` : "Local AI Pro",
+        aiMode === "online" ? "Gemini AI (" + activeModel + ")" : "Local AI Pro",
         "Searching sources & preparing answer...",
         false,
         loadingId
@@ -645,54 +681,43 @@ No network or encyclopedia result returned right now, and "${cleanSubject}" wasn
           const multiResult = await queryMultiSourceAnyTopic(question);
           updateChatBubble(
             loadingId,
-            `**Note:** No Gemini API key is set yet in **Admin Control Panel** (configured model: \`${activeModel}\`). Showing fast multi-source results instead:
-
-${multiResult}`
+            "**Note:** No Gemini API key is set yet in **Admin Control Panel** (configured model: `" + activeModel + "`). Showing fast multi-source results instead:\n\n" + multiResult
           );
           return;
         }
 
         try {
           const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(activeModel)}:generateContent?key=${encodeURIComponent(apiKey)}`,
+            "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(activeModel) + ":generateContent?key=" + encodeURIComponent(apiKey),
             {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 contents: [{
                   parts: [{
-                    text: `Answer clearly, accurately, and directly about the exact topic asked. Cover any subject—science, SSC curriculum, history, coding, general knowledge, or questions about this Study Room portal:
-
-${question}`
+                    text: "Answer clearly, accurately, and directly about the exact topic asked. Cover any subject—science, SSC curriculum, history, coding, general knowledge, or questions about this Study Room portal:\n\n" + question
                   }]
                 }]
               })
             }
           );
           const data = await res.json();
-          const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          const reply = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
           if (reply) {
             updateChatBubble(loadingId, reply);
             return;
           }
-          const errMsg = data?.error?.message || "Gemini API returned no text.";
+          const errMsg = (data && data.error && data.error.message) || "Gemini API returned no text.";
           const fallback = await queryMultiSourceAnyTopic(question);
-          updateChatBubble(loadingId, `**Gemini API Notice (${activeModel}):** ${errMsg}
-
-**Multi-Source Fallback:**
-${fallback}`);
+          updateChatBubble(loadingId, "**Gemini API Notice (" + activeModel + "):** " + errMsg + "\n\n**Multi-Source Fallback:**\n" + fallback);
           return;
         } catch (err) {
           const fallback = await queryMultiSourceAnyTopic(question);
-          updateChatBubble(loadingId, `**Network/API Error:** ${err.message}
-
-**Multi-Source Fallback:**
-${fallback}`);
+          updateChatBubble(loadingId, "**Network/API Error:** " + err.message + "\n\n**Multi-Source Fallback:**\n" + fallback);
           return;
         }
       }
 
-      // Local AI Pro mode: fast multi-source lookup (built-in knowledge + Wikipedia + Bangla Wikipedia + Open Library)
       const answer = await queryMultiSourceAnyTopic(question);
       updateChatBubble(loadingId, answer);
     }
@@ -705,8 +730,7 @@ ${fallback}`);
         .replace(/`([^`]+)`/g, "<code class='bg-slate-900 px-1.5 py-0.5 rounded text-indigo-300'>$1</code>")
         .replace(/\*\*(.*?)\*\*/g, "<strong class='text-white'>$1</strong>")
         .replace(/\*(.*?)\*/g, "<em class='text-indigo-300'>$1</em>")
-        .replace(/
-/g, "<br/>");
+        .replace(/\n/g, "<br/>");
     }
 
     function appendChatBubble(sender, text, isUser, id = "") {
@@ -720,7 +744,7 @@ ${fallback}`);
         ? "bg-indigo-600 text-white rounded-2xl rounded-tr-sm px-4 py-2.5 max-w-[85%] text-xs leading-relaxed shadow"
         : "bg-slate-800/90 border border-slate-700 text-slate-200 rounded-2xl rounded-tl-sm px-4 py-3 max-w-[90%] text-xs leading-relaxed shadow";
 
-      bubble.innerHTML = `<div class="font-bold mb-1 ${isUser ? 'text-indigo-200 text-right' : 'text-indigo-400'}">${sender}</div><div>${formatMarkdownSimple(text)}</div>`;
+      bubble.innerHTML = "<div class='font-bold mb-1 " + (isUser ? "text-indigo-200 text-right" : "text-indigo-400") + "'>" + sender + "</div><div>" + formatMarkdownSimple(text) + "</div>";
       wrapper.appendChild(bubble);
       container.appendChild(wrapper);
       container.scrollTop = container.scrollHeight;
@@ -730,7 +754,7 @@ ${fallback}`);
       const el = document.getElementById(id);
       if (!el) return;
       const senderTitle = el.firstElementChild.outerHTML;
-      el.innerHTML = `${senderTitle}<div>${formatMarkdownSimple(newText)}</div>`;
+      el.innerHTML = senderTitle + "<div>" + formatMarkdownSimple(newText) + "</div>";
       const container = document.getElementById("chatMessages");
       container.scrollTop = container.scrollHeight;
     }
@@ -778,8 +802,9 @@ ${fallback}`);
         closeRoleModal();
         applyAdminUI();
         logActivity("Unlocked Admin Control Panel");
+        document.getElementById("adminPanelSection").scrollIntoView({ behavior: "smooth" });
       } else {
-        alert("Incorrect passcode! Try: ssc2028admin");
+        alert("Incorrect passcode! Enter: ssc2028admin");
       }
     }
 
@@ -802,21 +827,21 @@ ${fallback}`);
       localStorage.setItem("ssc_sb_key", sbKey);
 
       initSupabase();
-      logActivity(`Updated model (${model}), API & Database configuration`);
+      logActivity("Updated model (" + model + "), API & Database configuration");
       alert("Configuration saved!");
     }
 
-    // ==================== NOTICES & RESOURCES ====================
+    // ==================== NOTICES & RESOURCES (ALL | IMAGES | VIDEOS | DOCUMENTS | LINKS) ====================
     function renderNotices() {
       const container = document.getElementById("noticesContainer");
-      document.getElementById("noticeCountBadge").textContent = `${notices.length} Active`;
+      document.getElementById("noticeCountBadge").textContent = notices.length + " Active";
       container.innerHTML = notices.map(n => `
         <div class="bg-slate-900/75 border border-slate-800 rounded-xl p-4 flex items-start justify-between gap-3">
           <div>
             <h3 class="text-sm font-bold text-white mb-1">${n.title}</h3>
             <p class="text-xs text-slate-300 leading-relaxed">${n.body}</p>
           </div>
-          ${isAdmin ? `<button onclick="deleteNotice(${n.id})" class="text-rose-400 hover:text-rose-300 text-xs px-2 py-1 rounded bg-rose-500/10 cursor-pointer" title="Delete Notice"><i class="fa-solid fa-trash"></i></button>` : ""}
+          ${isAdmin ? `<button type="button" onclick="deleteNotice(${n.id})" class="text-rose-400 hover:text-rose-300 text-xs px-2 py-1 rounded bg-rose-500/10 cursor-pointer" title="Delete Notice"><i class="fa-solid fa-trash"></i></button>` : ""}
         </div>
       `).join("");
     }
@@ -831,7 +856,7 @@ ${fallback}`);
       document.getElementById("noticeTitleInput").value = "";
       document.getElementById("noticeBodyInput").value = "";
       renderNotices();
-      logActivity(`Published batch notice: "${title}"`);
+      logActivity("Published batch notice: \"" + title + "\"");
     }
 
     function deleteNotice(id) {
@@ -841,52 +866,88 @@ ${fallback}`);
       logActivity("Deleted a batch notice");
     }
 
-    function filterResources(subject) {
-      currentFilter = subject;
-      document.querySelectorAll(".filter-pill").forEach(btn => {
-        if (btn.dataset.filter === subject) {
-          btn.className = "filter-pill bg-indigo-600 text-white text-xs font-semibold px-3.5 py-1.5 rounded-full cursor-pointer";
+    function filterByTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll(".tab-pill").forEach(btn => {
+        if (btn.dataset.tab === tabName) {
+          btn.className = "tab-pill bg-indigo-600 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer";
         } else {
-          btn.className = "filter-pill bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3.5 py-1.5 rounded-full cursor-pointer";
+          btn.className = "tab-pill bg-slate-800 text-slate-300 hover:bg-slate-700 text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer";
         }
       });
       renderResources();
     }
 
+    function filterBySubject(subject) {
+      currentSubject = subject;
+      document.querySelectorAll(".filter-pill").forEach(btn => {
+        if (btn.dataset.filter === subject) {
+          btn.className = "filter-pill bg-indigo-500/30 border border-indigo-500/50 text-indigo-200 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer";
+        } else {
+          btn.className = "filter-pill bg-slate-800/80 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer";
+        }
+      });
+      renderResources();
+    }
+
+    function getTabBadgeStyle(tab) {
+      switch (tab) {
+        case "Images": return { icon: "fa-image", cls: "bg-emerald-500/20 text-emerald-300 border-emerald-500/30" };
+        case "Videos": return { icon: "fa-video", cls: "bg-rose-500/20 text-rose-300 border-rose-500/30" };
+        case "Documents": return { icon: "fa-file-lines", cls: "bg-amber-500/20 text-amber-300 border-amber-500/30" };
+        default: return { icon: "fa-link", cls: "bg-sky-500/20 text-sky-300 border-sky-500/30" };
+      }
+    }
+
     function renderResources() {
       const grid = document.getElementById("resourcesGrid");
-      const filtered = currentFilter === "All"
-        ? resources
-        : resources.filter(r => r.subject === currentFilter);
+      const filtered = resources.filter(r => {
+        const itemTab = r.tab || "Links";
+        const matchTab = currentTab === "All" || itemTab === currentTab;
+        const matchSub = currentSubject === "All" || r.subject === currentSubject;
+        return matchTab && matchSub;
+      });
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-6 text-xs text-slate-400">No resources found for ${currentFilter} yet.</div>`;
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-400">No items found in <b>${currentTab}</b> (${currentSubject}) yet. Click <b>+ Submit Resource</b> to add one!</div>`;
         return;
       }
 
-      grid.innerHTML = filtered.map(r => `
+      grid.innerHTML = filtered.map(r => {
+        const itemTab = r.tab || "Links";
+        const badge = getTabBadgeStyle(itemTab);
+        const isImagePreview = itemTab === "Images" && r.url && /\.(png|jpg|jpeg|gif|webp|svg)(\?.*)?$/i.test(r.url);
+        return `
         <div class="bg-slate-900/80 border border-slate-800 hover:border-indigo-500/40 rounded-xl p-4 flex flex-col justify-between gap-3 transition">
           <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">${r.subject || "General"}</span>
-              ${isAdmin ? `<button onclick="deleteResource(${r.id})" class="text-rose-400 hover:text-rose-300 text-xs cursor-pointer" title="Delete Resource"><i class="fa-solid fa-trash"></i></button>` : ""}
+            <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${badge.cls}">
+                  <i class="fa-solid ${badge.icon} mr-1"></i>${itemTab}
+                </span>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">${r.subject || "General"}</span>
+              </div>
+              ${isAdmin ? `<button type="button" onclick="deleteResource(${r.id})" class="text-rose-400 hover:text-rose-300 text-xs cursor-pointer" title="Delete Resource"><i class="fa-solid fa-trash"></i></button>` : ""}
             </div>
+            ${isImagePreview ? `<div class="mb-2.5 rounded-lg overflow-hidden bg-slate-950 border border-slate-800 max-h-36 flex items-center justify-center"><img src="${r.url}" alt="${r.title}" class="object-contain max-h-36 w-full" loading="lazy" /></div>` : ""}
             <h3 class="text-sm font-bold text-white mb-1">${r.title}</h3>
             <p class="text-xs text-slate-400 leading-relaxed">${r.description || ""}</p>
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px]">
             <span class="text-slate-400"><i class="fa-solid fa-user-pen mr-1"></i>${r.author || "Member"}</span>
-            <a href="${r.url}" target="_blank" rel="noopener noreferrer" onclick="logActivity('Opened resource: ${r.title.replace(/'/g, "")}')" class="text-indigo-400 hover:text-indigo-300 font-bold flex items-center gap-1">
-              <span>Open Link</span>
+            <a href="${r.url}" target="_blank" rel="noopener noreferrer" onclick="logActivity('Opened ${itemTab}: ${r.title.replace(/'/g, "")}')" class="text-indigo-400 hover:text-indigo-300 font-bold flex items-center gap-1">
+              <span>Open ${itemTab.slice(0, -1)}</span>
               <i class="fa-solid fa-arrow-up-right-from-square"></i>
             </a>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
     }
 
     async function submitResource() {
       const title = document.getElementById("resTitle").value.trim();
+      const tab = document.getElementById("resTab").value;
       const subject = document.getElementById("resSubject").value;
       const url = document.getElementById("resUrl").value.trim();
       const author = document.getElementById("resAuthor").value.trim() || "Student Member";
@@ -894,12 +955,12 @@ ${fallback}`);
 
       if (!title || !url) return alert("Title and URL are required.");
 
-      const newItem = { id: Date.now(), tab: subject, title, subject, url, description, author };
+      const newItem = { id: Date.now(), tab, title, subject, url, description, author };
       resources.unshift(newItem);
-      localStorage.setItem("ssc_resources", JSON.stringify(resources));
+      localStorage.setItem("ssc_resources_v2", JSON.stringify(resources));
 
       if (supabaseClient) {
-        await supabaseClient.from("resources").insert([{ tab: subject, title, subject, url, description, author }]);
+        await supabaseClient.from("resources").insert([{ tab, title, subject, url, description, author }]);
       }
 
       document.getElementById("resTitle").value = "";
@@ -907,17 +968,17 @@ ${fallback}`);
       document.getElementById("resDesc").value = "";
       closeSubmitModal();
       renderResources();
-      logActivity(`Submitted resource: "${title}" (${subject})`);
+      logActivity("Submitted " + tab + ": \"" + title + "\" (" + subject + ")");
     }
 
     async function deleteResource(id) {
       resources = resources.filter(r => r.id !== id);
-      localStorage.setItem("ssc_resources", JSON.stringify(resources));
+      localStorage.setItem("ssc_resources_v2", JSON.stringify(resources));
       if (supabaseClient) {
         await supabaseClient.from("resources").delete().eq("id", id);
       }
       renderResources();
-      logActivity(`Deleted resource ID #${id}`);
+      logActivity("Deleted resource ID #" + id);
     }
 
     function renderActivityLog() {
@@ -951,6 +1012,7 @@ ${fallback}`);
         document.getElementById("adminPanelSection").scrollIntoView({ behavior: "smooth" });
       } else {
         document.getElementById("roleModal").classList.remove("hidden");
+        setTimeout(() => document.getElementById("adminPasscodeInput").focus(), 50);
       }
     }
     function closeRoleModal() { document.getElementById("roleModal").classList.add("hidden"); }
@@ -969,4 +1031,4 @@ ${fallback}`);
     });
   </script>
 </body>
-    </html>
+            </html>
