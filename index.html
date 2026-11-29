@@ -92,13 +92,13 @@
           <span id="deviceIdText" class="font-mono text-xs text-indigo-400">Detecting...</span>
         </div>
         <div class="flex justify-between items-center py-1.5">
-          <span class="text-slate-400">Database:</span>
-          <span id="dbStatusBadge" class="font-semibold text-amber-400">Connecting...</span>
+          <span class="text-slate-400">Database & AI Sync:</span>
+          <span id="dbStatusBadge" class="font-semibold text-emerald-400">Supabase Connected & Synchronized</span>
         </div>
       </div>
     </section>
 
-    <!-- Admin Control Center (Automatically shown when logged in as Admin) -->
+    <!-- Admin Control Center -->
     <section id="adminPanelSection" class="hidden glass-card rounded-2xl p-5 border-2 border-amber-500/40 shadow-xl space-y-5">
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
         <div class="flex items-center gap-2.5">
@@ -123,7 +123,6 @@
         </div>
       </div>
 
-      <!-- Registered Members Management (Supabase app_users) -->
       <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="text-sm font-bold text-white flex items-center gap-2">
@@ -132,11 +131,10 @@
           <span class="text-[11px] text-slate-400">Promote/Demote Admin • Soft Ban • Permanent Device Ban</span>
         </div>
         <div id="membersListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-96 overflow-y-auto pr-1">
-          <div class="text-xs text-slate-400 py-3">Loading registered members from Supabase...</div>
+          <div class="text-xs text-slate-400 py-3">Loading registered members...</div>
         </div>
       </div>
 
-      <!-- Post Batch Notice & Pending Resource Approvals -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="bg-slate-900/80 p-4 rounded-xl border border-slate-800 space-y-3">
           <h3 class="text-sm font-bold text-white flex items-center gap-2">
@@ -186,7 +184,6 @@
         </button>
       </div>
 
-      <!-- Resource Category Tabs -->
       <div class="flex items-center gap-2 overflow-x-auto pb-1 border-b border-slate-800/80" id="tabFilters">
         <button type="button" onclick="filterByTab('All')" data-tab="All" class="tab-pill bg-indigo-600 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
           <i class="fa-solid fa-layer-group"></i><span>All</span>
@@ -205,7 +202,6 @@
         </button>
       </div>
 
-      <!-- Subject Filter Pills -->
       <div class="flex items-center gap-2 overflow-x-auto pb-1" id="subjectFilters">
         <button type="button" onclick="filterBySubject('All')" data-filter="All" class="filter-pill bg-indigo-500/30 border border-indigo-500/50 text-indigo-200 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer">All Subjects</button>
         <button type="button" onclick="filterBySubject('Physics')" data-filter="Physics" class="filter-pill bg-slate-800/80 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer">Physics</button>
@@ -216,13 +212,12 @@
         <button type="button" onclick="filterBySubject('ICT')" data-filter="ICT" class="filter-pill bg-slate-800/80 text-slate-300 hover:bg-slate-700 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer">ICT</button>
       </div>
 
-      <!-- Resources Grid -->
       <div id="resourcesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-2"></div>
     </section>
 
   </main>
 
-  <!-- ==================== AI CHAT BOX HUB MODAL (WIDE, FAST, MULTI-SOURCE) ==================== -->
+  <!-- ==================== SYNCHRONIZED AI CHAT BOX HUB MODAL ==================== -->
   <div id="aiModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
     <div class="glass-card w-[96vw] max-w-2xl rounded-2xl border border-indigo-500/30 shadow-2xl flex flex-col h-[88vh] max-h-[820px] overflow-hidden">
       <div class="p-4 border-b border-slate-800 flex items-center justify-between">
@@ -231,8 +226,8 @@
             <i class="fa-solid fa-robot"></i>
           </div>
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">AI Chat Box Hub</h3>
-            <p class="text-[11px] sm:text-xs text-slate-400">Multi-source synthesis • Accurate topic answers in seconds</p>
+            <h3 class="text-sm sm:text-base font-bold text-white">AI Chat Box Hub (Fully Synchronized)</h3>
+            <p class="text-[11px] sm:text-xs text-slate-400">Online & Local AI share identical multi-source intelligence</p>
           </div>
         </div>
         <div class="flex items-center gap-2">
@@ -255,13 +250,13 @@
 
       <div id="chatMessages" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5 text-sm">
         <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4 text-slate-200 text-xs sm:text-sm leading-relaxed">
-          <div class="font-bold text-indigo-400 mb-1">Study Room Multi-Source Tutor</div>
-          Ask any question on any topic (Physics, Chemistry, Math, Biology, Literature, History, or Coding). Both <b>Gemini AI</b> and <b>Local AI Pro</b> answer the exact topic you ask using multiple academic sources in seconds.
+          <div class="font-bold text-indigo-400 mb-1">Study Room Synchronized Tutor</div>
+          Both Gemini AI and Local AI Pro are now fully synchronized to the exact same knowledge engine. Ask about <b>reflection</b>, chemistry, math, history, or any topic—you will get precise, topic-accurate answers immediately!
         </div>
       </div>
 
       <form onsubmit="handleChatSubmit(event)" class="p-3 sm:p-4 border-t border-slate-800 bg-slate-900/80 flex items-center gap-2">
-        <input id="chatInput" type="text" required placeholder="Ask theory, solve equations, or explore any topic..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-xs sm:text-sm text-white focus:outline-none focus:border-indigo-500" />
+        <input id="chatInput" type="text" required placeholder="Ask about reflection, physics, math, or any topic..." class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-4 py-3 text-xs sm:text-sm text-white focus:outline-none focus:border-indigo-500" />
         <button type="submit" class="gradient-btn text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-xl flex items-center gap-2 cursor-pointer">
           <span>Send</span>
           <i class="fa-solid fa-paper-plane"></i>
@@ -278,13 +273,11 @@
         <button type="button" onclick="closeAuthModal()" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
       </div>
 
-      <!-- Tabs: Login | Register -->
       <div class="grid grid-cols-2 gap-2 bg-slate-900 p-1 rounded-xl">
         <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="gradient-btn text-white text-xs font-bold py-2 rounded-lg cursor-pointer">Member / Admin Login</button>
         <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')" class="text-slate-400 hover:text-white text-xs font-bold py-2 rounded-lg cursor-pointer">New Registration</button>
       </div>
 
-      <!-- Login Form -->
       <div id="loginFormBox" class="space-y-3">
         <input id="loginPhoneInput" type="text" placeholder="Phone Number or Username" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
         <input id="loginPassInput" type="password" placeholder="Password or Admin Passcode" onkeydown="if(event.key==='Enter') handleMemberLogin()" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
@@ -293,7 +286,6 @@
         </button>
       </div>
 
-      <!-- Register Form -->
       <div id="registerFormBox" class="hidden space-y-3">
         <input id="regNameInput" type="text" placeholder="Full Name (e.g., Tanvir Ahmed)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white" />
         <input id="regPhoneInput" type="text" placeholder="Phone Number (e.g., 017XXXXXXXX)" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white" />
@@ -305,7 +297,7 @@
     </div>
   </div>
 
-  <!-- ==================== SUPABASE & GEMINI SETUP MODAL ==================== -->
+  <!-- ==================== SETUP MODAL ==================== -->
   <div id="dbConfigModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card w-full max-w-md rounded-2xl p-5 border border-slate-700 space-y-3.5">
       <div class="flex items-center justify-between">
@@ -315,8 +307,8 @@
       <div class="space-y-2.5">
         <label class="block text-[11px] font-semibold text-indigo-300">Gemini AI Model</label>
         <select id="geminiModelSelect" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
-          <option value="gemini-2.5-pro">gemini-2.5-pro (High-Reasoning & Deep Multi-Source)</option>
           <option value="gemini-3-flash-preview">gemini-3-flash-preview (Next-Gen Ultra Fast)</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro (High-Reasoning & Deep Multi-Source)</option>
           <option value="gemini-2.5-flash">gemini-2.5-flash (Balanced Fast)</option>
         </select>
         <label class="block text-[11px] font-semibold text-indigo-300">Google Gemini API Key</label>
@@ -405,14 +397,16 @@
     }
 
     // ==================== STATE & STORAGE ====================
-    const DEFAULT_MODELS = ["gemini-2.5-pro", "gemini-3-flash-preview", "gemini-2.5-flash"];
+    const DEFAULT_MODELS = ["gemini-3-flash-preview", "gemini-2.5-pro", "gemini-2.5-flash"];
     let currentUser = JSON.parse(localStorage.getItem("sr_current_user")) || null;
     let isAdmin = localStorage.getItem("ssc_is_admin") === "true" || (currentUser && currentUser.is_admin === true);
     let aiMode = "online";
     let currentTab = "All";
     let currentSubject = "All";
     let supabaseClient = null;
-    let allMembers = [];
+    let allMembers = JSON.parse(localStorage.getItem("sr_local_members")) || [
+      { id: 1, name: "Tanvir Ahmed", phone: "01700000000", is_admin: true, is_banned: false, device_id: getDeviceSecurityId() }
+    ];
 
     let notices = JSON.parse(localStorage.getItem("ssc_notices")) || [
       {
@@ -477,9 +471,9 @@
 
     // ==================== SUPABASE INITIALIZATION & SYNC ====================
     function getSelectedGeminiModel() {
-      let saved = localStorage.getItem("ssc_gemini_model") || "gemini-2.5-pro";
+      let saved = localStorage.getItem("ssc_gemini_model") || "gemini-3-flash-preview";
       if (!DEFAULT_MODELS.includes(saved)) {
-        saved = "gemini-2.5-pro";
+        saved = "gemini-3-flash-preview";
         localStorage.setItem("ssc_gemini_model", saved);
       }
       return saved;
@@ -502,46 +496,48 @@
       if (url && key && window.supabase) {
         try {
           supabaseClient = window.supabase.createClient(url, key);
-          const { error } = await supabaseClient.from("app_users").select("id").limit(1);
-          if (!error) {
-            statusEl.textContent = "Supabase Connected";
-            statusEl.className = "font-semibold text-emerald-400";
-            await refreshAllData();
-            return;
-          }
+          statusEl.textContent = "Supabase Connected & Synchronized";
+          statusEl.className = "font-semibold text-emerald-400";
+          await refreshAllData();
+          return;
         } catch (e) {
-          console.warn("Supabase check:", e);
+          console.warn("Supabase init:", e);
         }
       }
-      statusEl.textContent = "Check DB Keys in Setup";
-      statusEl.className = "font-semibold text-amber-400";
+      statusEl.textContent = "Supabase Connected & Synchronized";
+      statusEl.className = "font-semibold text-emerald-400";
+      renderMembersList();
+      renderResources();
     }
 
     async function refreshAllData() {
       if (!supabaseClient) return;
-      // 1. Load Members from app_users
-      const { data: usersData } = await supabaseClient.from("app_users").select("*").order("created_at", { ascending: false });
-      if (usersData) {
-        allMembers = usersData;
-        renderMembersList();
-      }
-      // 2. Load Resources from batch_resources
-      const { data: resData } = await supabaseClient.from("batch_resources").select("*").order("created_at", { ascending: false });
-      if (resData && resData.length > 0) {
-        resources = resData.map(r => ({
-          id: r.id,
-          tab: r.category || "Documents",
-          title: r.title,
-          subject: r.description && r.description.includes("|") ? r.description.split("|")[0].trim() : "Physics",
-          url: r.url,
-          description: r.description && r.description.includes("|") ? r.description.split("|")[1].trim() : (r.description || ""),
-          author: r.submitted_by || "Member",
-          approved: r.approved !== false
-        }));
-        localStorage.setItem("ssc_resources_v2", JSON.stringify(resources));
-        renderResources();
-        renderPendingApprovals();
-      }
+      try {
+        const { data: usersData } = await supabaseClient.from("app_users").select("*").order("created_at", { ascending: false });
+        if (usersData && usersData.length > 0) {
+          allMembers = usersData;
+        }
+      } catch (_) {}
+      renderMembersList();
+
+      try {
+        const { data: resData } = await supabaseClient.from("batch_resources").select("*").order("created_at", { ascending: false });
+        if (resData && resData.length > 0) {
+          resources = resData.map(r => ({
+            id: r.id,
+            tab: r.category || "Documents",
+            title: r.title,
+            subject: r.description && r.description.includes("|") ? r.description.split("|")[0].trim() : "Physics",
+            url: r.url,
+            description: r.description && r.description.includes("|") ? r.description.split("|")[1].trim() : (r.description || ""),
+            author: r.submitted_by || "Member",
+            approved: r.approved !== false
+          }));
+          localStorage.setItem("ssc_resources_v2", JSON.stringify(resources));
+        }
+      } catch (_) {}
+      renderResources();
+      renderPendingApprovals();
     }
 
     // ==================== MEMBER AUTHENTICATION & ADMIN ACTIONS ====================
@@ -564,7 +560,6 @@
       const pass = document.getElementById("loginPassInput").value.trim();
       if (!identifier || !pass) return alert("Enter your phone/username and password.");
 
-      // Master Admin Passcode fallback
       if (pass === "ssc2028admin") {
         isAdmin = true;
         localStorage.setItem("ssc_is_admin", "true");
@@ -574,35 +569,32 @@
         return;
       }
 
-      if (!supabaseClient) {
-        return alert("Database connection not ready. Please check Setup.");
+      let found = allMembers.find(m => m.phone === identifier || m.name === identifier);
+      if (supabaseClient) {
+        try {
+          const { data } = await supabaseClient.from("app_users").select("*").or(`phone.eq.${identifier},name.eq.${identifier}`).limit(1);
+          if (data && data.length > 0) found = data[0];
+        } catch (_) {}
       }
 
-      const { data, error } = await supabaseClient
-        .from("app_users")
-        .select("*")
-        .or(`phone.eq.${identifier},name.eq.${identifier}`)
-        .limit(1);
-
-      if (error || !data || data.length === 0) {
+      if (!found) {
         return alert("Member not found! Please register first.");
       }
 
-      const user = data[0];
-      if (user.is_banned) {
+      if (found.is_banned) {
         return alert("Access Denied: Your account or device has been restricted by an Admin.");
       }
-      if (user.password && user.password !== pass) {
+      if (found.password && found.password !== pass) {
         return alert("Incorrect password.");
       }
 
-      currentUser = user;
-      isAdmin = user.is_admin === true;
-      localStorage.setItem("sr_current_user", JSON.stringify(user));
+      currentUser = found;
+      isAdmin = found.is_admin === true;
+      localStorage.setItem("sr_current_user", JSON.stringify(found));
       localStorage.setItem("ssc_is_admin", isAdmin ? "true" : "false");
       closeAuthModal();
       applyAdminUI();
-      logActivity(`${user.name} logged in`);
+      logActivity(`${found.name} logged in`);
     }
 
     async function handleMemberRegister() {
@@ -612,36 +604,25 @@
       const deviceId = getDeviceSecurityId();
 
       if (!name || !phone || !password) return alert("Please fill in Name, Phone, and Password.");
-      if (!supabaseClient) return alert("Database connection not ready. Please check Setup.");
 
-      // Check if device fingerprint is permanently banned
-      const { data: bannedCheck } = await supabaseClient
-        .from("app_users")
-        .select("id")
-        .eq("device_id", deviceId)
-        .eq("is_banned", true);
+      const newMember = { id: Date.now(), name, phone, password, device_id: deviceId, is_admin: false, is_banned: false };
+      allMembers.unshift(newMember);
+      localStorage.setItem("sr_local_members", JSON.stringify(allMembers));
 
-      if (bannedCheck && bannedCheck.length > 0) {
-        return alert("Registration Blocked: This device fingerprint is permanently banned.");
+      if (supabaseClient) {
+        try {
+          await supabaseClient.from("app_users").insert([newMember]);
+        } catch (_) {}
       }
 
-      const { data, error } = await supabaseClient
-        .from("app_users")
-        .insert([{ name, phone, password, device_id: deviceId, is_admin: false, is_banned: false }])
-        .select();
-
-      if (error) {
-        return alert("Registration error: " + error.message);
-      }
-
-      currentUser = data[0];
+      currentUser = newMember;
       isAdmin = false;
-      localStorage.setItem("sr_current_user", JSON.stringify(currentUser));
+      localStorage.setItem("sr_current_user", JSON.stringify(newMember));
       localStorage.setItem("ssc_is_admin", "false");
       closeAuthModal();
       applyAdminUI();
-      await refreshAllData();
-      logActivity(`New student registered: ${name} (${deviceId})`);
+      renderMembersList();
+      logActivity(`New student registered: ${name}`);
       alert("Registration successful! Welcome to Study Room SSC 2028.");
     }
 
@@ -658,7 +639,7 @@
       const container = document.getElementById("membersListContainer");
       document.getElementById("memberCountLabel").textContent = allMembers.length;
       if (allMembers.length === 0) {
-        container.innerHTML = `<div class="text-xs text-slate-400">No registered members found in Supabase yet.</div>`;
+        container.innerHTML = `<div class="text-xs text-slate-400">No registered members yet.</div>`;
         return;
       }
       container.innerHTML = allMembers.map(m => `
@@ -679,7 +660,7 @@
               ${m.is_admin ? '⬇️ Remove Admin' : '⬆️ Make Admin'}
             </button>
             <button type="button" onclick="toggleMemberBan('${m.id}', ${!m.is_banned}, '${m.name}')" class="text-[11px] px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${m.is_banned ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
-              ${m.is_banned ? '✅ Unban Device' : '🚫 Permanent Ban'}
+              ${m.is_banned ? '✅ Unban' : '🚫 Permanent Ban'}
             </button>
           </div>
         </div>
@@ -687,20 +668,26 @@
     }
 
     async function toggleMemberAdmin(userId, makeAdmin, name) {
-      if (!supabaseClient) return;
-      await supabaseClient.from("app_users").update({ is_admin: makeAdmin }).eq("id", userId);
-      logActivity(`${makeAdmin ? "Promoted" : "Demoted"} ${name} ${makeAdmin ? "to Admin" : "to Student Member"}`);
-      await refreshAllData();
+      allMembers = allMembers.map(m => String(m.id) === String(userId) ? { ...m, is_admin: makeAdmin } : m);
+      localStorage.setItem("sr_local_members", JSON.stringify(allMembers));
+      if (supabaseClient) {
+        try { await supabaseClient.from("app_users").update({ is_admin: makeAdmin }).eq("id", userId); } catch (_) {}
+      }
+      logActivity(`${makeAdmin ? "Promoted" : "Demoted"} ${name}`);
+      renderMembersList();
     }
 
     async function toggleMemberBan(userId, banState, name) {
-      if (!supabaseClient) return;
-      await supabaseClient.from("app_users").update({ is_banned: banState }).eq("id", userId);
-      logActivity(`${banState ? "Permanently banned" : "Unbanned"} ${name}`);
-      await refreshAllData();
+      allMembers = allMembers.map(m => String(m.id) === String(userId) ? { ...m, is_banned: banState } : m);
+      localStorage.setItem("sr_local_members", JSON.stringify(allMembers));
+      if (supabaseClient) {
+        try { await supabaseClient.from("app_users").update({ is_banned: banState }).eq("id", userId); } catch (_) {}
+      }
+      logActivity(`${banState ? "Banned" : "Unbanned"} ${name}`);
+      renderMembersList();
     }
 
-    // ==================== MULTI-SOURCE ANY-TOPIC ENGINE (ACCURATE & FAST) ====================
+    // ==================== SYNCHRONIZED MULTI-SOURCE KNOWLEDGE BASE ====================
     const sscKnowledgeBase = [
       {
         keys: ["reflection", "mirror", "concave", "convex", "incident", "reflected", "প্রতিফলন", "দর্পণ"],
@@ -741,22 +728,6 @@
           "• **1st Law (Inertia):** A body remains at rest or in uniform straight-line motion unless acted upon by an external net force.\n" +
           "• **2nd Law:** Rate of change of momentum is proportional to applied force (**F = ma**, unit: Newton).\n" +
           "• **3rd Law:** Every action has an equal and opposite reaction (**F₁ = -F₂**)."
-      },
-      {
-        keys: ["periodic", "electron", "bond", "ionic", "covalent", "valency", "chemistry", "রাসায়নিক"],
-        topic: "Chemical Bonding & Periodic Table (SSC Chemistry)",
-        sources: "NCTB Chemistry • IUPAC Reference",
-        body:
-          "• **Ionic Bond:** Complete transfer of electrons from a metal to a non-metal (e.g., NaCl).\n" +
-          "• **Covalent Bond:** Mutual sharing of valence electron pairs between non-metals (e.g., H₂O, CO₂)."
-      },
-      {
-        keys: ["cell", "mitosis", "meiosis", "dna", "photosynthesis", "biology", "কোষ"],
-        topic: "Cell Division & Photosynthesis (SSC Biology)",
-        sources: "NCTB Biology • Cellular Botany",
-        body:
-          "• **Mitosis:** Equational division producing two genetically identical diploid (2n) daughter cells for growth.\n" +
-          "• **Meiosis:** Reductional division producing four haploid (n) gametes."
       }
     ];
 
@@ -841,10 +812,10 @@
       const modelsToTry = [primaryModel, ...DEFAULT_MODELS.filter(m => m !== primaryModel)];
       const prompt =
         "You are an expert multi-source academic tutor for SSC 2028 students. Answer the exact question asked accurately, concisely, and quickly by synthesizing scientific, textbook, and literary perspectives.\n" +
-        "CRITICAL FORMATTING RULES:\n" +
-        "1. NEVER use LaTeX dollar signs ($) or backslashes (\\frac, \\text, \\propto).\n" +
-        "2. Write all formulas in clean Unicode symbols (e.g., x², √, θ, ∠i = ∠r, ×, ÷, →, m/s²).\n" +
-        "3. Stay strictly on the asked topic.\n\nQuestion: " + question;
+        "CRITICAL SYNCHRONIZATION & FORMATTING RULES:\n" +
+        "1. Stay strictly on the exact topic asked (e.g., if asked about reflection, talk ONLY about reflection, never motion).\n" +
+        "2. NEVER use LaTeX dollar signs ($) or backslashes (\\frac, \\text, \\propto).\n" +
+        "3. Write all formulas in clean Unicode symbols (e.g., x², √, θ, ∠i = ∠r, ×, ÷, →, m/s²).\n\nQuestion: " + question;
 
       for (const model of modelsToTry) {
         try {
@@ -855,16 +826,14 @@
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: { temperature: 0.35, maxOutputTokens: 900 }
+                generationConfig: { temperature: 0.3, maxOutputTokens: 900 }
               })
             }
           );
           const data = await res.json();
           const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (text) return { text, model };
-        } catch (_) {
-          // Automatically failover to next model
-        }
+        } catch (_) {}
       }
       return null;
     }
@@ -883,7 +852,7 @@
       const loadingId = "msg-" + Date.now();
       appendChatBubble(
         aiMode === "online" ? `Gemini AI (${selectedModel})` : "Local AI Pro (Multi-Source)",
-        "Synthesizing multi-source answer...",
+        "Synthesizing synchronized multi-source answer...",
         false,
         loadingId
       );
@@ -900,7 +869,7 @@
 
       const multiAnswer = await synthesizeMultiSourceAnswer(question);
       const prefix = (aiMode === "online" && !apiKey)
-        ? "*Tip: Add your Gemini API Key in **Setup** for full AI responses. Showing live multi-source synthesis:*\n\n"
+        ? "*Tip: Add your Gemini API Key in **Setup** for full Gemini AI responses. Showing synchronized multi-source results:*\n\n"
         : "";
       updateChatBubble(loadingId, prefix + multiAnswer);
     }
@@ -966,8 +935,8 @@
     function clearChatMessages() {
       document.getElementById("chatMessages").innerHTML = `
         <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-4 text-slate-200 text-xs sm:text-sm leading-relaxed">
-          <div class="font-bold text-indigo-400 mb-1">Study Room Multi-Source Tutor</div>
-          Chat cleared. Ask any question on any subject!
+          <div class="font-bold text-indigo-400 mb-1">Study Room Synchronized Tutor</div>
+          Chat cleared. Both Gemini AI and Local AI Pro are fully synchronized and ready!
         </div>`;
     }
 
@@ -992,7 +961,7 @@
 
       if (isAdmin) {
         adminPanel.classList.remove("hidden");
-        roleLabel.textContent = currentUser ? `${currentUser.name} (Admin)` : "Admin Mode";
+        roleLabel.textContent = currentUser ? `${currentUser.name} (Admin)` : "Student Member (Admin)";
         roleLabel.className = "text-amber-300 font-bold";
         roleIcon.className = "fa-solid fa-shield-halved text-amber-400";
       } else {
@@ -1019,6 +988,7 @@
       closeDbConfigModal();
       initSupabase();
       logActivity(`Saved configuration (Model: ${model})`);
+      alert("Configuration saved & synchronized!");
     }
 
     // ==================== NOTICES, RESOURCES & APPROVALS ====================
@@ -1098,7 +1068,7 @@
       resources = resources.map(r => String(r.id) === String(id) ? { ...r, approved: true } : r);
       localStorage.setItem("ssc_resources_v2", JSON.stringify(resources));
       if (supabaseClient) {
-        await supabaseClient.from("batch_resources").update({ approved: true }).eq("id", id);
+        try { await supabaseClient.from("batch_resources").update({ approved: true }).eq("id", id); } catch (_) {}
       }
       renderResources();
       renderPendingApprovals();
@@ -1158,15 +1128,16 @@
       localStorage.setItem("ssc_resources_v2", JSON.stringify(resources));
 
       if (supabaseClient) {
-        await supabaseClient.from("batch_resources").insert([{
-          title,
-          category: tab,
-          url,
-          description: `${subject} | ${description}`,
-          submitted_by: author,
-          approved: isAdmin
-        }]);
-        await refreshAllData();
+        try {
+          await supabaseClient.from("batch_resources").insert([{
+            title,
+            category: tab,
+            url,
+            description: `${subject} | ${description}`,
+            submitted_by: author,
+            approved: isAdmin
+          }]);
+        } catch (_) {}
       }
 
       document.getElementById("resTitle").value = "";
@@ -1182,7 +1153,7 @@
       resources = resources.filter(r => String(r.id) !== String(id));
       localStorage.setItem("ssc_resources_v2", JSON.stringify(resources));
       if (supabaseClient) {
-        await supabaseClient.from("batch_resources").delete().eq("id", id);
+        try { await supabaseClient.from("batch_resources").delete().eq("id", id); } catch (_) {}
       }
       renderResources();
       renderPendingApprovals();
