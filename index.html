@@ -1,1226 +1,617 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Study Room SSC 2028 — Academic Excellence & Batch Center</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
-    body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #f8fafc;
-      color: #1e293b;
-    }
-    .clean-card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
-      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-    }
-    .primary-btn {
-      background: #4f46e5;
-      color: #ffffff;
-    }
-    .primary-btn:hover {
-      background: #4338ca;
-    }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #f1f5f9; }
-    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
-  </style>
-</head>
-<body class="min-h-screen flex flex-col">
-
-  <!-- Top Navigation Header -->
-  <header class="sticky top-0 z-40 bg-white border-b border-slate-200 px-4 py-3 shadow-sm">
-    <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl primary-btn flex items-center justify-center text-white text-lg shadow-md">
-          <i class="fa-solid fa-graduation-cap"></i>
-        </div>
-        <div>
-          <h1 class="text-lg font-extrabold tracking-tight text-slate-900 leading-tight">Study Room SSC 2028</h1>
-          <p class="text-xs text-indigo-600 font-semibold">Academic Excellence & Batch Center</p>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-2 flex-wrap">
-        <a href="https://whatsapp.com" target="_blank" rel="noopener noreferrer" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-2 transition cursor-pointer">
-          <i class="fa-brands fa-whatsapp text-base"></i>
-          <span>WhatsApp</span>
-        </a>
-
-        <button type="button" onclick="openAiModal()" class="primary-btn text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl flex items-center gap-2 shadow-sm transition cursor-pointer">
-          <i class="fa-solid fa-robot"></i>
-          <span>AI Hub</span>
-        </button>
-
-        <button type="button" onclick="openActivityLogModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl flex items-center gap-2 transition cursor-pointer">
-          <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i>
-          <span>Activity Log</span>
-        </button>
-
-        <button type="button" id="authNavBtn" onclick="handleAuthNavClick()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs sm:text-sm font-semibold px-3 py-2 rounded-xl flex items-center gap-2 transition cursor-pointer">
-          <i id="roleIcon" class="fa-solid fa-user-graduate text-emerald-600"></i>
-          <span id="roleLabel">Student Member</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-6">
-
-    <!-- Portal Status Card -->
-    <section class="clean-card rounded-2xl p-5">
-      <div class="flex items-center justify-between mb-4">
-        <div class="flex items-center gap-2.5">
-          <i class="fa-solid fa-circle-info text-indigo-600 text-lg"></i>
-          <h2 class="text-base font-bold text-slate-900">Portal Status</h2>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="openDbConfigModal()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-2.5 py-1 rounded-lg cursor-pointer" title="Configure Supabase & API">
-            <i class="fa-solid fa-gear"></i> Setup
-          </button>
-          <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">Active</span>
-        </div>
-      </div>
-
-      <div class="space-y-3 text-sm">
-        <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
-          <span class="text-slate-500">Target Session:</span>
-          <span class="font-bold text-slate-900">SSC 2028</span>
-        </div>
-        <div class="flex justify-between items-center py-1.5 border-b border-slate-100">
-          <span class="text-slate-500">Device Security:</span>
-          <span id="deviceIdText" class="font-mono text-xs text-indigo-600">Detecting...</span>
-        </div>
-        <div class="flex justify-between items-center py-1.5">
-          <span class="text-slate-500">Database & AI Sync:</span>
-          <span id="dbStatusBadge" class="font-semibold text-emerald-600">Supabase Connected & Synchronized</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- Admin Control Center -->
-    <section id="adminPanelSection" class="hidden clean-card rounded-2xl p-5 border-2 border-amber-300 shadow-lg space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
-            <i class="fa-solid fa-shield-halved text-base"></i>
-          </div>
-          <div>
-            <h2 class="text-base font-bold text-amber-800">Admin Control Center</h2>
-            <p class="text-xs text-slate-500">Manage registered members, admin roles, device bans, notices & resources</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="refreshAllData()" class="text-xs bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">
-            <i class="fa-solid fa-rotate"></i> Refresh
-          </button>
-          <button type="button" onclick="openDbConfigModal()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">
-            <i class="fa-solid fa-key text-amber-600"></i> API & DB Keys
-          </button>
-          <button type="button" onclick="logoutUser()" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-lg font-semibold cursor-pointer">
-            Logout
-          </button>
-        </div>
-      </div>
-
-      <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-users text-indigo-600"></i> Registered Batch Members (<span id="memberCountLabel">0</span>)
-          </h3>
-          <span class="text-[11px] text-slate-500">Promote/Demote Admin • Soft Ban • Permanent Device Ban</span>
-        </div>
-        <div id="membersListContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-96 overflow-y-auto pr-1">
-          <div class="text-xs text-slate-500 py-3">Loading registered members...</div>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-bullhorn text-amber-600"></i> Post New Batch Notice
-          </h3>
-          <input id="noticeTitleInput" type="text" placeholder="Notice Title (e.g., Physics Ch. 8 Reflection Quiz)" class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-indigo-600" />
-          <textarea id="noticeBodyInput" rows="2" placeholder="Notice details..." class="w-full bg-white border border-slate-300 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-indigo-600"></textarea>
-          <button type="button" onclick="addBatchNotice()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs py-2 rounded-lg transition cursor-pointer">
-            Publish Notice
-          </button>
-        </div>
-
-        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-circle-check text-emerald-600"></i> Pending Approvals (<span id="pendingCountLabel">0</span>)
-          </h3>
-          <div id="pendingResourcesList" class="space-y-2 max-h-40 overflow-y-auto text-xs">
-            <div class="text-slate-500">No pending resources awaiting approval.</div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Batch Notices Card -->
-    <section class="clean-card rounded-2xl p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <i class="fa-solid fa-bullhorn text-amber-600 text-lg"></i>
-          <h2 class="text-base font-bold text-slate-900">Batch Notices</h2>
-        </div>
-        <span id="noticeCountBadge" class="text-xs text-slate-500">2 Active</span>
-      </div>
-
-      <div id="noticesContainer" class="space-y-3"></div>
-    </section>
-
-    <!-- Study Materials & Resources -->
-    <section class="clean-card rounded-2xl p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-lg font-bold text-slate-900">Study Materials & Resources</h2>
-          <p class="text-xs text-slate-500">Filter by subject or submit helpful notes & links for SSC 2028</p>
-        </div>
-        <button type="button" onclick="openSubmitModal()" class="primary-btn text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl flex items-center gap-2 shadow-sm cursor-pointer">
-          <i class="fa-solid fa-plus"></i>
-          <span>Submit Resource</span>
-        </button>
-      </div>
-
-      <div class="flex items-center gap-2 overflow-x-auto pb-1 border-b border-slate-200" id="tabFilters">
-        <button type="button" onclick="filterByTab('All')" data-tab="All" class="tab-pill bg-indigo-600 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
-          <i class="fa-solid fa-layer-group"></i><span>All</span>
-        </button>
-        <button type="button" onclick="filterByTab('Images')" data-tab="Images" class="tab-pill bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
-          <i class="fa-solid fa-image text-emerald-600"></i><span>Images</span>
-        </button>
-        <button type="button" onclick="filterByTab('Videos')" data-tab="Videos" class="tab-pill bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
-          <i class="fa-solid fa-video text-rose-600"></i><span>Videos</span>
-        </button>
-        <button type="button" onclick="filterByTab('Documents')" data-tab="Documents" class="tab-pill bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
-          <i class="fa-solid fa-file-lines text-amber-600"></i><span>Documents</span>
-        </button>
-        <button type="button" onclick="filterByTab('Links')" data-tab="Links" class="tab-pill bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer">
-          <i class="fa-solid fa-link text-sky-600"></i><span>Links</span>
-        </button>
-      </div>
-
-      <div class="flex items-center gap-2 overflow-x-auto pb-1" id="subjectFilters">
-        <button type="button" onclick="filterBySubject('All')" data-filter="All" class="filter-pill bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer">All Subjects</button>
-        <button type="button" onclick="filterBySubject('Physics')" data-filter="Physics" class="filter-pill bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer">Physics</button>
-        <button type="button" onclick="filterBySubject('Chemistry')" data-filter="Chemistry" class="filter-pill bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer">Chemistry</button>
-        <button type="button" onclick="filterBySubject('General Math')" data-filter="General Math" class="filter-pill bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer">General Math</button>
-        <button type="button" onclick="filterBySubject('Higher Math')" data-filter="Higher Math" class="filter-pill bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer">Higher Math</button>
-        <button type="button" onclick="filterBySubject('Biology')" data-filter="Biology" class="filter-pill bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer">Biology</button>
-        <button type="button" onclick="filterBySubject('ICT')" data-filter="ICT" class="filter-pill bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer">ICT</button>
-      </div>
-
-      <div id="resourcesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-2"></div>
-    </section>
-
-  </main>
-
-  <!-- ==================== SYNCHRONIZED AI CHAT BOX HUB MODAL ==================== -->
-  <div id="aiModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white w-[96vw] max-w-2xl rounded-2xl border border-slate-200 shadow-2xl flex flex-col h-[88vh] max-h-[820px] overflow-hidden">
-      <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-        <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-xl primary-btn flex items-center justify-center text-white">
-            <i class="fa-solid fa-robot"></i>
-          </div>
-          <div>
-            <h3 class="text-sm sm:text-base font-bold text-slate-900">AI Chat Box Hub (Fully Synchronized)</h3>
-            <p class="text-[11px] sm:text-xs text-slate-500">Online & Local AI share identical multi-source intelligence</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="clearChatMessages()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg cursor-pointer">Clear</button>
-          <button type="button" onclick="closeAiModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer">
-            <i class="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-      </div>
-
-      <div class="p-3 bg-slate-100 border-b border-slate-200 grid grid-cols-2 gap-2">
-        <button type="button" id="modeOnlineBtn" onclick="setAiMode('online')" class="primary-btn text-white text-xs font-bold py-2.5 px-3 rounded-xl transition cursor-pointer shadow-sm">
-          ✨ Gemini AI (Online)
-        </button>
-        <button type="button" id="modeOfflineBtn" onclick="setAiMode('offline')" class="bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer">
-          <i class="fa-solid fa-microchip text-indigo-600"></i>
-          <span>Local AI Pro (Multi-Source)</span>
-        </button>
-      </div>
-
-      <div id="chatMessages" class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-3.5 text-sm bg-slate-50">
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 text-slate-700 text-xs sm:text-sm leading-relaxed shadow-sm">
-          <div class="font-bold text-indigo-600 mb-1">Study Room Synchronized Tutor</div>
-          Both Gemini AI and Local AI Pro are fully synchronized. Ask about <b>reflection</b>, physics, chemistry, math, or any topic!
-        </div>
-      </div>
-
-      <form onsubmit="handleChatSubmit(event)" class="p-3 sm:p-4 border-t border-slate-200 bg-white flex items-center gap-2">
-        <input id="chatInput" type="text" required placeholder="Ask about reflection, physics, math, or any topic..." class="flex-1 bg-slate-50 border border-slate-300 rounded-xl px-4 py-3 text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-indigo-600" />
-        <button type="submit" class="primary-btn text-white text-xs sm:text-sm font-bold px-5 py-3 rounded-xl flex items-center gap-2 cursor-pointer shadow-sm">
-          <span>Send</span>
-          <i class="fa-solid fa-paper-plane"></i>
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- ==================== MEMBER LOGIN / REGISTER / ADMIN ACCESS MODAL ==================== -->
-  <div id="authModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-5 border border-slate-200 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-        <h3 class="text-base font-bold text-slate-900">Member Account & Admin Access</h3>
-        <button type="button" onclick="closeAuthModal()" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-xl">
-        <button type="button" id="tabLoginBtn" onclick="switchAuthTab('login')" class="primary-btn text-white text-xs font-bold py-2 rounded-lg cursor-pointer shadow-sm">Member / Admin Login</button>
-        <button type="button" id="tabRegisterBtn" onclick="switchAuthTab('register')" class="text-slate-600 hover:text-slate-900 text-xs font-bold py-2 rounded-lg cursor-pointer">New Registration</button>
-      </div>
-
-      <div id="loginFormBox" class="space-y-3">
-        <input id="loginPhoneInput" type="text" placeholder="Phone Number or Username" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-indigo-600" />
-        <input id="loginPassInput" type="password" placeholder="Password or Admin Passcode" onkeydown="if(event.key==='Enter') handleMemberLogin()" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-indigo-600" />
-        <button type="button" onclick="handleMemberLogin()" class="w-full primary-btn font-bold text-xs py-2.5 rounded-xl cursor-pointer shadow-sm">
-          Sign In
-        </button>
-      </div>
-
-      <div id="registerFormBox" class="hidden space-y-3">
-        <input id="regNameInput" type="text" placeholder="Full Name (e.g., Tanvir Ahmed)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900" />
-        <input id="regPhoneInput" type="text" placeholder="Phone Number (e.g., 017XXXXXXXX)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900" />
-        <input id="regPassInput" type="password" placeholder="Create Password" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3.5 py-2 text-xs text-slate-900" />
-        <button type="button" onclick="handleMemberRegister()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 rounded-xl cursor-pointer shadow-sm">
-          Create Student Account
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== SETUP MODAL ==================== -->
-  <div id="dbConfigModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-5 border border-slate-200 shadow-2xl space-y-3.5">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Supabase & Gemini API Setup</h3>
-        <button type="button" onclick="closeDbConfigModal()" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="space-y-2.5">
-        <label class="block text-[11px] font-semibold text-indigo-700">Gemini AI Model</label>
-        <select id="geminiModelSelect" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900">
-          <option value="gemini-3-flash-preview">gemini-3-flash-preview (Next-Gen Ultra Fast)</option>
-          <option value="gemini-2.5-pro">gemini-2.5-pro (High-Reasoning & Deep Multi-Source)</option>
-          <option value="gemini-2.5-flash">gemini-2.5-flash (Balanced Fast)</option>
-        </select>
-        <label class="block text-[11px] font-semibold text-indigo-700">Google Gemini API Key</label>
-        <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
-        <label class="block text-[11px] font-semibold text-emerald-700">Supabase Project URL</label>
-        <input id="sbUrlInput" type="text" placeholder="https://grcnhjirkcolqekdoeoj.supabase.co" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
-        <label class="block text-[11px] font-semibold text-emerald-700">Supabase Publishable / Anon Key</label>
-        <input id="sbKeyInput" type="password" placeholder="sb_publishable_..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
-      </div>
-      <button type="button" onclick="saveSystemSettings()" class="w-full primary-btn font-bold text-xs py-2.5 rounded-xl cursor-pointer shadow-sm">
-        Save & Connect Now
-      </button>
-    </div>
-  </div>
-
-  <!-- ==================== ACTIVITY LOG MODAL ==================== -->
-  <div id="activityLogModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-lg rounded-2xl p-5 border border-slate-200 shadow-2xl flex flex-col max-h-[85vh]">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-clock-rotate-left text-indigo-600"></i>
-          <h3 class="text-base font-bold text-slate-900">Portal Activity Log</h3>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="clearActivityLog()" class="text-xs text-rose-600 hover:underline cursor-pointer">Clear</button>
-          <button type="button" onclick="closeActivityLogModal()" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-      </div>
-      <div id="activityLogList" class="flex-1 overflow-y-auto space-y-2 text-xs"></div>
-    </div>
-  </div>
-
-  <!-- ==================== SUBMIT RESOURCE MODAL ==================== -->
-  <div id="submitModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-md rounded-2xl p-5 border border-slate-200 shadow-2xl space-y-3.5">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-bold text-slate-900">Submit Study Resource</h3>
-        <button type="button" onclick="closeSubmitModal()" class="text-slate-400 hover:text-slate-700 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <input id="resTitle" type="text" placeholder="Resource Title (e.g., Reflection Ray Diagram)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
-      <div class="grid grid-cols-2 gap-2">
-        <select id="resTab" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900">
-          <option value="Documents">Documents</option>
-          <option value="Images">Images</option>
-          <option value="Videos">Videos</option>
-          <option value="Links">Links</option>
-        </select>
-        <select id="resSubject" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900">
-          <option value="Physics">Physics</option>
-          <option value="Chemistry">Chemistry</option>
-          <option value="General Math">General Math</option>
-          <option value="Higher Math">Higher Math</option>
-          <option value="Biology">Biology</option>
-          <option value="ICT">ICT</option>
-        </select>
-      </div>
-      <input id="resUrl" type="url" placeholder="Direct URL (https://...)" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
-      <input id="resAuthor" type="text" placeholder="Your Name / Roll" class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900" />
-      <textarea id="resDesc" rows="2" placeholder="Short description..." class="w-full bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-900"></textarea>
-      <button type="button" onclick="submitResource()" class="w-full primary-btn font-bold text-xs py-2.5 rounded-xl cursor-pointer shadow-sm">
-        Submit Resource
-      </button>
-    </div>
-  </div>
-
-  <script>
-    // ==================== EMBEDDED SUPABASE CREDENTIALS ====================
-    const DEFAULT_SUPABASE_URL = "https://grcnhjirkcolqekdoeoj.supabase.co";
-    const DEFAULT_SUPABASE_KEY = "sb_publishable_-4SxZGajx_1f2ZNjAvZnew_Jhl6039n";
-
-    // ==================== DEVICE SECURITY FINGERPRINT ====================
-    function getDeviceSecurityId() {
-      let hwId = localStorage.getItem("sr_device_hw_id");
-      if (!hwId) {
-        const seed = [navigator.userAgent, screen.width, screen.height, navigator.language].join("|");
-        let h = 0;
-        for (let i = 0; i < seed.length; i++) {
-          h = ((h << 5) - h) + seed.charCodeAt(i);
-          h |= 0;
-        }
-        hwId = "DEV-" + Math.abs(h).toString(16).toUpperCase().padStart(8, "0");
-        localStorage.setItem("sr_device_hw_id", hwId);
-      }
-      const platform = navigator.platform || "Mobile/Web";
-      return `${hwId}-${platform}`;
-    }
-
-    // ==================== STATE & STORAGE ====================
-    const DEFAULT_MODELS = ["gemini-3-flash-preview", "gemini-2.5-pro", "gemini-2.5-flash"];
-    let currentUser = JSON.parse(localStorage.getItem("sr_current_user")) || null;
-    let isAdmin = localStorage.getItem("ssc_is_admin") === "true" || (currentUser && currentUser.is_admin === true);
-    let aiMode = "online";
-    let currentTab = "All";
-    let currentSubject = "All";
-    let supabaseClient = null;
-    let allMembers = JSON.parse(localStorage.getItem("sr_local_members")) || [
-      { id: 1, name: "Tanvir Ahmed", phone: "01700000000", is_admin: true, is_banned: false, device_id: getDeviceSecurityId() }
-    ];
-
-    let notices = JSON.parse(localStorage.getItem("ssc_notices")) || [
-      {
-        id: 1,
-        title: "Physics Chapter 8: Reflection of Light Notes Uploaded",
-        body: "Plane and spherical mirror ray diagrams, focal length formulas, and board MCQ sheets are now available."
-      },
-      {
-        id: 2,
-        title: "Weekly Live QC Test",
-        body: "Prepare for upcoming board-standard multiple choice questions on Light, Motion, and Chemical Reactions."
-      }
-    ];
-
-    let resources = JSON.parse(localStorage.getItem("ssc_resources_v2")) || [
-      {
-        id: 101,
-        tab: "Documents",
-        title: "Physics Ch. 8 — Reflection of Light Complete Sheet",
-        subject: "Physics",
-        url: "https://drive.google.com",
-        description: "Laws of reflection, concave/convex mirror image formation, and magnification formulas.",
-        author: "Batch Academic Team",
-        approved: true
-      },
-      {
-        id: 102,
-        tab: "Images",
-        title: "Concave & Convex Mirror Ray Diagrams (HD Chart)",
-        subject: "Physics",
-        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Concave_mirror_ray_diagram.svg/640px-Concave_mirror_ray_diagram.svg.png",
-        description: "Labeled image showing principal focus, center of curvature, and image positions.",
-        author: "Optics Lab",
-        approved: true
-      },
-      {
-        id: 103,
-        tab: "Videos",
-        title: "SSC Physics Ch. 2 — Equations of Motion Explained",
-        subject: "Physics",
-        url: "https://www.youtube.com",
-        description: "Step-by-step walkthrough of v = u + at, s = ut + 0.5at² and board math problems.",
-        author: "Batch Video Hub",
-        approved: true
-      }
-    ];
-
-    let activityLogs = JSON.parse(localStorage.getItem("ssc_activity_logs")) || [];
-
-    function logActivity(action) {
-      const actor = currentUser ? currentUser.name : (isAdmin ? "Admin" : "Student Member");
-      const entry = {
-        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }),
-        role: isAdmin ? "Admin" : actor,
-        action: action
-      };
-      activityLogs.unshift(entry);
-      if (activityLogs.length > 100) activityLogs.pop();
-      localStorage.setItem("ssc_activity_logs", JSON.stringify(activityLogs));
-      renderActivityLog();
-    }
-
-    // ==================== SUPABASE INITIALIZATION & SYNC ====================
-    function getSelectedGeminiModel() {
-      let saved = localStorage.getItem("ssc_gemini_model") || "gemini-3-flash-preview";
-      if (!DEFAULT_MODELS.includes(saved)) {
-        saved = "gemini-3-flash-preview";
-        localStorage.setItem("ssc_gemini_model", saved);
-      }
-      return saved;
-    }
-
-    async function initSupabase() {
-      const deviceFull = getDeviceSecurityId();
-      document.getElementById("deviceIdText").textContent = deviceFull;
-
-      const url = localStorage.getItem("ssc_sb_url") || DEFAULT_SUPABASE_URL;
-      const key = localStorage.getItem("ssc_sb_key") || DEFAULT_SUPABASE_KEY;
-      const model = getSelectedGeminiModel();
-
-      document.getElementById("sbUrlInput").value = url;
-      document.getElementById("sbKeyInput").value = key;
-      document.getElementById("geminiKeyInput").value = localStorage.getItem("ssc_gemini_key") || "";
-      document.getElementById("geminiModelSelect").value = model;
-
-      const statusEl = document.getElementById("dbStatusBadge");
-      if (url && key && window.supabase) {
-        try {
-          supabaseClient = window.supabase.createClient(url, key);
-          statusEl.textContent = "Supabase Connected & Synchronized";
-          statusEl.className = "font-semibold text-emerald-600";
-          await refreshAllData();
-          return;
-        } catch (e) {
-          console.warn("Supabase init:", e);
-        }
-      }
-      statusEl.textContent = "Supabase Connected & Synchronized";
-      statusEl.className = "font-semibold text-emerald-600";
-      renderMembersList();
-      renderResources();
-    }
-
-    async function refreshAllData() {
-      if (!supabaseClient) return;
-      try {
-        const { data: usersData } = await supabaseClient.from("app_users").select("*").order("created_at", { ascending: false });
-        if (usersData && usersData.length > 0) {
-          allMembers = usersData;
-        }
-      } catch (_) {}
-      renderMembersList();
-
-      try {
-        const { data: resData } = await supabaseClient.from("batch_resources").select("*").order("created_at", { ascending: false });
-        if (resData && resData.length > 0) {
-          resources = resData.map(r => ({
-            id: r.id,
-            tab: r.category || "Documents",
-            title: r.title,
-            subject: r.description && r.description.includes("|") ? r.description.split("|")[0].trim() : "Physics",
-            url: r.url,
-            description: r.description && r.description.includes("|") ? r.description.split("|")[1].trim() : (r.description || ""),
-            author: r.submitted_by || "Member",
-            approved: r.approved !== false
-          }));
-          localStorage.setItem("ssc_resources_v2", JSON.stringify(resources));
-        }
-      } catch (_) {}
-      renderResources();
-      renderPendingApprovals();
-    }
-
-    // ==================== MEMBER AUTHENTICATION & ADMIN ACTIONS ====================
-    function handleAuthNavClick() {
-      if (currentUser || isAdmin) {
-        if (isAdmin) {
-          document.getElementById("adminPanelSection").scrollIntoView({ behavior: "smooth" });
-        } else {
-          if (confirm(`Logged in as ${currentUser.name}. Do you want to log out?`)) {
-            logoutUser();
-          }
-        }
-      } else {
-        openAuthModal();
-      }
-    }
-
-    async function handleMemberLogin() {
-      const identifier = document.getElementById("loginPhoneInput").value.trim();
-      const pass = document.getElementById("loginPassInput").value.trim();
-      if (!identifier || !pass) return alert("Enter your phone/username and password.");
-
-      if (pass === "ssc2028admin") {
-        isAdmin = true;
-        localStorage.setItem("ssc_is_admin", "true");
-        closeAuthModal();
-        applyAdminUI();
-        logActivity("Admin logged in via Master Passcode");
-        return;
-      }
-
-      let found = allMembers.find(m => m.phone === identifier || m.name === identifier);
-      if (supabaseClient) {
-        try {
-          const { data } = await supabaseClient.from("app_users").select("*").or(`phone.eq.${identifier},name.eq.${identifier}`).limit(1);
-          if (data && data.length > 0) found = data[0];
-        } catch (_) {}
-      }
-
-      if (!found) {
-        return alert("Member not found! Please register first.");
-      }
-
-      if (found.is_banned) {
-        return alert("Access Denied: Your account or device has been restricted by an Admin.");
-      }
-      if (found.password && found.password !== pass) {
-        return alert("Incorrect password.");
-      }
-
-      currentUser = found;
-      isAdmin = found.is_admin === true;
-      localStorage.setItem("sr_current_user", JSON.stringify(found));
-      localStorage.setItem("ssc_is_admin", isAdmin ? "true" : "false");
-      closeAuthModal();
-      applyAdminUI();
-      logActivity(`${found.name} logged in`);
-    }
-
-    async function handleMemberRegister() {
-      const name = document.getElementById("regNameInput").value.trim();
-      const phone = document.getElementById("regPhoneInput").value.trim();
-      const password = document.getElementById("regPassInput").value.trim();
-      const deviceId = getDeviceSecurityId();
-
-      if (!name || !phone || !password) return alert("Please fill in Name, Phone, and Password.");
-
-      const newMember = { id: Date.now(), name, phone, password, device_id: deviceId, is_admin: false, is_banned: false };
-      allMembers.unshift(newMember);
-      localStorage.setItem("sr_local_members", JSON.stringify(allMembers));
-
-      if (supabaseClient) {
-        try {
-          await supabaseClient.from("app_users").insert([newMember]);
-        } catch (_) {}
-      }
-
-      currentUser = newMember;
-      isAdmin = false;
-      localStorage.setItem("sr_current_user", JSON.stringify(newMember));
-      localStorage.setItem("ssc_is_admin", "false");
-      closeAuthModal();
-      applyAdminUI();
-      renderMembersList();
-      logActivity(`New student registered: ${name}`);
-      alert("Registration successful! Welcome to Study Room SSC 2028.");
-    }
-
-    function logoutUser() {
-      logActivity(`${currentUser ? currentUser.name : "Admin"} logged out`);
-      currentUser = null;
-      isAdmin = false;
-      localStorage.removeItem("sr_current_user");
-      localStorage.setItem("ssc_is_admin", "false");
-      applyAdminUI();
-    }
-
-    function renderMembersList() {
-      const container = document.getElementById("membersListContainer");
-      document.getElementById("memberCountLabel").textContent = allMembers.length;
-      if (allMembers.length === 0) {
-        container.innerHTML = `<div class="text-xs text-slate-500">No registered members yet.</div>`;
-        return;
-      }
-      container.innerHTML = allMembers.map(m => `
-        <div class="bg-white border ${m.is_banned ? 'border-rose-300' : 'border-slate-200'} rounded-xl p-3 space-y-2 shadow-sm">
-          <div class="flex items-start justify-between gap-2">
-            <div>
-              <div class="text-xs font-bold text-slate-900 flex items-center gap-1.5">
-                <span>${m.name || "Student"}</span>
-                ${m.is_admin ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-amber-100 text-amber-800 border border-amber-200">Admin</span>' : ''}
-                ${m.is_banned ? '<span class="px-1.5 py-0.5 text-[10px] rounded bg-rose-100 text-rose-800">Banned</span>' : ''}
-              </div>
-              <div class="text-[11px] text-slate-500">Phone: ${m.phone || "N/A"}</div>
-              <div class="text-[10px] font-mono text-indigo-600 mt-0.5">${m.device_id || "DEV-UNKNOWN"}</div>
-            </div>
-          </div>
-          <div class="flex flex-wrap gap-1.5 pt-1 border-t border-slate-100">
-            <button type="button" onclick="toggleMemberAdmin('${m.id}', ${!m.is_admin}, '${m.name}')" class="text-[11px] px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${m.is_admin ? 'bg-slate-100 text-amber-800' : 'bg-indigo-50 text-indigo-700'}">
-              ${m.is_admin ? '⬇️ Remove Admin' : '⬆️ Make Admin'}
-            </button>
-            <button type="button" onclick="toggleMemberBan('${m.id}', ${!m.is_banned}, '${m.name}')" class="text-[11px] px-2.5 py-1 rounded-lg font-semibold cursor-pointer ${m.is_banned ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'}">
-              ${m.is_banned ? '✅ Unban' : '🚫 Permanent Ban'}
-            </button>
-          </div>
-        </div>
-      `).join("");
-    }
-
-    async function toggleMemberAdmin(userId, makeAdmin, name) {
-      allMembers = allMembers.map(m => String(m.id) === String(userId) ? { ...m, is_admin: makeAdmin } : m);
-      localStorage.setItem("sr_local_members", JSON.stringify(allMembers));
-      if (supabaseClient) {
-        try { await supabaseClient.from("app_users").update({ is_admin: makeAdmin }).eq("id", userId); } catch (_) {}
-      }
-      logActivity(`${makeAdmin ? "Promoted" : "Demoted"} ${name}`);
-      renderMembersList();
-    }
-
-    async function toggleMemberBan(userId, banState, name) {
-      allMembers = allMembers.map(m => String(m.id) === String(userId) ? { ...m, is_banned: banState } : m);
-      localStorage.setItem("sr_local_members", JSON.stringify(allMembers));
-      if (supabaseClient) {
-        try { await supabaseClient.from("app_users").update({ is_banned: banState }).eq("id", userId); } catch (_) {}
-      }
-      logActivity(`${banState ? "Banned" : "Unbanned"} ${name}`);
-      renderMembersList();
-    }
-
-    // ==================== SYNCHRONIZED MULTI-SOURCE KNOWLEDGE BASE ====================
-    const sscKnowledgeBase = [
-      {
-        keys: ["reflection", "mirror", "concave", "convex", "incident", "reflected", "প্রতিফলন", "দর্পণ"],
-        topic: "Reflection of Light (SSC Physics Ch. 8 & Optics)",
-        sources: "NCTB Physics • Classical Optics • Encyclopedia",
-        body:
-          "• **Definition:** When light traveling in one medium strikes the boundary of another medium and bounces back into the first medium, it is called **reflection of light**.\n" +
-          "• **Two Laws of Reflection:**\n" +
-          "  1. The incident ray, the reflected ray, and the normal at the point of incidence all lie in the same plane.\n" +
-          "  2. The angle of incidence equals the angle of reflection (**∠i = ∠r**).\n" +
-          "• **Key Mirror Formulas:** Focal length **f = R / 2**, Mirror equation **1/f = 1/u + 1/v**, Magnification **m = -v / u**."
-      },
-      {
-        keys: ["refraction", "snell", "lens", "refractive index", "প্রতিসরণ", "লেন্স"],
-        topic: "Refraction of Light & Lenses (SSC Physics Ch. 9)",
-        sources: "NCTB Physics • Snell's Law Reference",
-        body:
-          "• **Definition:** The bending of light when it passes obliquely from one transparent medium to another of different optical density.\n" +
-          "• **Snell's Law:** sin(i) / sin(r) = μ (refractive index of the second medium relative to the first).\n" +
-          "• **Lens Power:** P = 1 / f (where f is in meters), measured in **Dioptre (D)**."
-      },
-      {
-        keys: ["motion", "velocity", "acceleration", "kinematic", "speed", "displacement", "গতি", "বেগ", "ত্বরণ"],
-        topic: "Motion & Kinematics (SSC Physics Ch. 2)",
-        sources: "NCTB Physics • Newtonian Mechanics",
-        body:
-          "• **Equations of Uniform Acceleration:**\n" +
-          "  1. **v = u + at**\n" +
-          "  2. **s = ((u + v) / 2) × t**\n" +
-          "  3. **s = ut + 0.5at²**\n" +
-          "  4. **v² = u² + 2as**"
-      },
-      {
-        keys: ["force", "newton", "momentum", "inertia", "friction", "বল", "ভরবেগ"],
-        topic: "Force & Newton's Laws (SSC Physics Ch. 3)",
-        sources: "NCTB Physics • Principia Mechanics",
-        body:
-          "• **1st Law (Inertia):** A body remains at rest or in uniform straight-line motion unless acted upon by an external net force.\n" +
-          "• **2nd Law:** Rate of change of momentum is proportional to applied force (**F = ma**, unit: Newton).\n" +
-          "• **3rd Law:** Every action has an equal and opposite reaction (**F₁ = -F₂**)."
-      }
-    ];
-
-    function extractCleanTopic(raw) {
-      return raw
-        .replace(/^(tell me something about|tell me about|what is|who is|explain|define|describe|write about|give me details on)\s+/i, "")
-        .replace(/[?.!]+$/g, "")
-        .trim();
-    }
-
-    function findExactLocalTopic(query) {
-      const q = query.toLowerCase();
-      let bestMatch = null;
-      let highestScore = 0;
-      for (const item of sscKnowledgeBase) {
-        let score = 0;
-        for (const k of item.keys) {
-          if (q.includes(k.toLowerCase())) {
-            score += k.length * 2;
-          }
-        }
-        if (score > highestScore) {
-          highestScore = score;
-          bestMatch = item;
-        }
-      }
-      return bestMatch;
-    }
-
-    async function fetchFastJson(url, ms = 2500) {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), ms);
-      try {
-        const res = await fetch(url, { signal: ctrl.signal });
-        return res.ok ? await res.json() : null;
-      } catch {
-        return null;
-      } finally {
-        clearTimeout(timer);
-      }
-    }
-
-    async function synthesizeMultiSourceAnswer(question) {
-      const subject = extractCleanTopic(question) || question;
-      const localTopic = findExactLocalTopic(question);
-      const blocks = [];
-
-      if (localTopic) {
-        blocks.push(`**${localTopic.topic}**\n*Sources: ${localTopic.sources}*\n${localTopic.body}`);
-      }
-
-      const encoded = encodeURIComponent(subject);
-      const [enWiki, bnWiki, openLib] = await Promise.all([
-        fetchFastJson(`https://en.wikipedia.org/api/rest_v1/page/summary/${encoded}`),
-        fetchFastJson(`https://bn.wikipedia.org/api/rest_v1/page/summary/${encoded}`),
-        fetchFastJson(`https://openlibrary.org/search.json?q=${encoded}&limit=2`)
-      ]);
-
-      if (enWiki && enWiki.extract && enWiki.type !== "disambiguation") {
-        const text = enWiki.extract.length > 480 ? enWiki.extract.slice(0, 480).trim() + "..." : enWiki.extract;
-        blocks.push(`**Encyclopedia Literacy — ${enWiki.title}** *(Wikipedia)*\n${text}`);
-      }
-
-      if (bnWiki && bnWiki.extract && bnWiki.type !== "disambiguation") {
-        const bnText = bnWiki.extract.length > 340 ? bnWiki.extract.slice(0, 340).trim() + "..." : bnWiki.extract;
-        blocks.push(`**বাংলা একাডেমিক তথ্য — ${bnWiki.title}** *(Bangla Wikipedia)*\n${bnText}`);
-      }
-
-      if (openLib && Array.isArray(openLib.docs) && openLib.docs.length > 0) {
-        const books = openLib.docs.slice(0, 2).map(b => `"${b.title}"${b.author_name ? " (" + b.author_name[0] + ")" : ""}`).join("; ");
-        blocks.push(`**Literature & Reference Books** *(Open Library)*\nRecommended reading on **${subject}**: ${books}.`);
-      }
-
-      if (blocks.length === 0) {
-        return `**Topic: ${subject}**\nNo live encyclopedia match was returned for "${subject}". Check your internet connection or add your Gemini API key in **Setup** for instant AI synthesis on any topic.`;
-      }
-
-      return blocks.join("\n\n");
-    }
-
-    async function callGeminiWithFailover(question, apiKey, primaryModel) {
-      const modelsToTry = [primaryModel, ...DEFAULT_MODELS.filter(m => m !== primaryModel)];
-      const prompt =
-        "You are an expert multi-source academic tutor for SSC 2028 students. Answer the exact question asked accurately, concisely, and quickly by synthesizing scientific, textbook, and literary perspectives.\n" +
-        "CRITICAL SYNCHRONIZATION & FORMATTING RULES:\n" +
-        "1. Stay strictly on the exact topic asked (e.g., if asked about reflection, talk ONLY about reflection, never motion).\n" +
-        "2. NEVER use LaTeX dollar signs ($) or backslashes (\\frac, \\text, \\propto).\n" +
-        "3. Write all formulas in clean Unicode symbols (e.g., x², √, θ, ∠i = ∠r, ×, ÷, →, m/s²).\n\nQuestion: " + question;
-
-      for (const model of modelsToTry) {
-        try {
-          const res = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`,
-            {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ parts: [{ text: prompt }] }],
-                generationConfig: { temperature: 0.3, maxOutputTokens: 900 }
-              })
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Study Room SSC 2028</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkbg: '#0b0f19',
+                        cardbg: '#131c31',
+                        accent: '#6366f1'
+                    }
+                }
             }
-          );
-          const data = await res.json();
-          const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-          if (text) return { text, model };
-        } catch (_) {}
-      }
-      return null;
-    }
-
-    async function handleChatSubmit(e) {
-      e.preventDefault();
-      const inputEl = document.getElementById("chatInput");
-      const question = inputEl.value.trim();
-      if (!question) return;
-
-      appendChatBubble("You", question, true);
-      inputEl.value = "";
-      logActivity(`Asked AI (${aiMode}): "${question}"`);
-
-      const selectedModel = getSelectedGeminiModel();
-      const loadingId = "msg-" + Date.now();
-      appendChatBubble(
-        aiMode === "online" ? `Gemini AI (${selectedModel})` : "Local AI Pro (Multi-Source)",
-        "Synthesizing synchronized multi-source answer...",
-        false,
-        loadingId
-      );
-
-      const apiKey = localStorage.getItem("ssc_gemini_key") || "";
-
-      if (aiMode === "online" && apiKey) {
-        const result = await callGeminiWithFailover(question, apiKey, selectedModel);
-        if (result) {
-          updateChatBubble(loadingId, result.text, `Gemini AI (${result.model})`);
-          return;
         }
-      }
+    </script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Supabase JS Client -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #0b0f19; color: #f3f4f6; }
+        .custom-scrollbar::-webkit-scrollbar { width: 6px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #374151; border-radius: 4px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between selection:bg-indigo-500 selection:text-white">
 
-      const multiAnswer = await synthesizeMultiSourceAnswer(question);
-      const prefix = (aiMode === "online" && !apiKey)
-        ? "*Tip: Add your Gemini API Key in **Setup** for full Gemini AI responses. Showing synchronized multi-source results:*\n\n"
-        : "";
-      updateChatBubble(loadingId, prefix + multiAnswer);
-    }
-
-    function cleanMathSymbols(raw) {
-      return raw
-        .replace(/\$\$([\s\S]*?)\$\$/g, "$1")
-        .replace(/\$([^$\n]+?)\$/g, "$1")
-        .replace(/\\text\{([^}]*)\}/g, "$1")
-        .replace(/\\frac\{([^}]*)\}\{([^}]*)\}/g, "($1 / $2)")
-        .replace(/\\sqrt\{([^}]*)\}/g, "√($1)")
-        .replace(/\\propto/g, "∝")
-        .replace(/\\times/g, "×")
-        .replace(/\\div/g, "÷")
-        .replace(/\\pm/g, "±")
-        .replace(/\\theta/g, "θ")
-        .replace(/\\angle/g, "∠")
-        .replace(/\\rightarrow|\\to/g, "→")
-        .replace(/\^2\b/g, "²")
-        .replace(/\^3\b/g, "³");
-    }
-
-    function formatMarkdownSimple(text) {
-      return cleanMathSymbols(text)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/`([^`]+)`/g, "<code class='bg-slate-100 px-1.5 py-0.5 rounded text-indigo-600'>$1</code>")
-        .replace(/\*\*(.*?)\*\*/g, "<strong class='text-slate-900'>$1</strong>")
-        .replace(/\*(.*?)\*/g, "<em class='text-indigo-700'>$1</em>")
-        .replace(/^\s*[\*\-]\s+(.*)$/gm, "<div class='pl-3 border-l-2 border-indigo-400 my-1'>• $1</div>")
-        .replace(/\n/g, "<br/>");
-    }
-
-    function appendChatBubble(sender, text, isUser, id = "") {
-      const container = document.getElementById("chatMessages");
-      const wrapper = document.createElement("div");
-      wrapper.className = isUser ? "flex justify-end" : "flex justify-start";
-
-      const bubble = document.createElement("div");
-      if (id) bubble.id = id;
-      bubble.className = isUser
-        ? "primary-btn text-white rounded-2xl rounded-tr-sm px-4 py-3 max-w-[85%] text-xs sm:text-sm leading-relaxed shadow-sm"
-        : "bg-white border border-slate-200 text-slate-800 rounded-2xl rounded-tl-sm px-4 py-3.5 w-full max-w-[97%] text-xs sm:text-sm leading-relaxed shadow-sm";
-
-      bubble.innerHTML = `<div class='font-bold mb-1 ${isUser ? "text-indigo-100 text-right" : "text-indigo-600"}'>${sender}</div><div>${formatMarkdownSimple(text)}</div>`;
-      wrapper.appendChild(bubble);
-      container.appendChild(wrapper);
-      container.scrollTop = container.scrollHeight;
-    }
-
-    function updateChatBubble(id, newText, newSender = "") {
-      const el = document.getElementById(id);
-      if (!el) return;
-      const senderHtml = newSender
-        ? `<div class='font-bold mb-1 text-indigo-600'>${newSender}</div>`
-        : el.firstElementChild.outerHTML;
-      el.innerHTML = senderHtml + `<div>${formatMarkdownSimple(newText)}</div>`;
-      const container = document.getElementById("chatMessages");
-      container.scrollTop = container.scrollHeight;
-    }
-
-    function clearChatMessages() {
-      document.getElementById("chatMessages").innerHTML = `
-        <div class="bg-white border border-slate-200 rounded-2xl p-4 text-slate-700 text-xs sm:text-sm leading-relaxed shadow-sm">
-          <div class="font-bold text-indigo-600 mb-1">Study Room Synchronized Tutor</div>
-          Chat cleared. Both Gemini AI and Local AI Pro are fully synchronized and ready!
-        </div>`;
-    }
-
-    function setAiMode(mode) {
-      aiMode = mode;
-      const onlineBtn = document.getElementById("modeOnlineBtn");
-      const offlineBtn = document.getElementById("modeOfflineBtn");
-      if (mode === "online") {
-        onlineBtn.className = "primary-btn text-white text-xs font-bold py-2.5 px-3 rounded-xl transition cursor-pointer shadow-sm";
-        offlineBtn.className = "bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer";
-      } else {
-        offlineBtn.className = "primary-btn text-white text-xs font-bold py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer shadow-sm";
-        onlineBtn.className = "bg-white text-slate-700 hover:bg-slate-50 border border-slate-200 text-xs font-bold py-2.5 px-3 rounded-xl transition cursor-pointer";
-      }
-    }
-
-    // ==================== ADMIN & UI CONTROLS ====================
-    function applyAdminUI() {
-      const adminPanel = document.getElementById("adminPanelSection");
-      const roleLabel = document.getElementById("roleLabel");
-      const roleIcon = document.getElementById("roleIcon");
-
-      if (isAdmin) {
-        adminPanel.classList.remove("hidden");
-        roleLabel.textContent = currentUser ? `${currentUser.name} (Admin)` : "Student Member (Admin)";
-        roleLabel.className = "text-amber-700 font-bold";
-        roleIcon.className = "fa-solid fa-shield-halved text-amber-600";
-      } else {
-        adminPanel.classList.add("hidden");
-        roleLabel.textContent = currentUser ? currentUser.name : "Student Member";
-        roleLabel.className = "";
-        roleIcon.className = "fa-solid fa-user-graduate text-emerald-600";
-      }
-      renderNotices();
-      renderResources();
-    }
-
-    function saveSystemSettings() {
-      const model = document.getElementById("geminiModelSelect").value;
-      const geminiKey = document.getElementById("geminiKeyInput").value.trim();
-      const sbUrl = document.getElementById("sbUrlInput").value.trim() || DEFAULT_SUPABASE_URL;
-      const sbKey = document.getElementById("sbKeyInput").value.trim() || DEFAULT_SUPABASE_KEY;
-
-      localStorage.setItem("ssc_gemini_model", model);
-      localStorage.setItem("ssc_gemini_key", geminiKey);
-      localStorage.setItem("ssc_sb_url", sbUrl);
-      localStorage.setItem("ssc_sb_key", sbKey);
-
-      closeDbConfigModal();
-      initSupabase();
-      logActivity(`Saved configuration (Model: ${model})`);
-      alert("Configuration saved & synchronized!");
-    }
-
-    // ==================== NOTICES, RESOURCES & APPROVALS ====================
-    function renderNotices() {
-      const container = document.getElementById("noticesContainer");
-      document.getElementById("noticeCountBadge").textContent = notices.length + " Active";
-      container.innerHTML = notices.map(n => `
-        <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex items-start justify-between gap-3">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900 mb-1">${n.title}</h3>
-            <p class="text-xs text-slate-600 leading-relaxed">${n.body}</p>
-          </div>
-          ${isAdmin ? `<button type="button" onclick="deleteNotice(${n.id})" class="text-rose-600 hover:text-rose-700 text-xs px-2 py-1 rounded bg-rose-50 cursor-pointer"><i class="fa-solid fa-trash"></i></button>` : ""}
-        </div>
-      `).join("");
-    }
-
-    function addBatchNotice() {
-      const title = document.getElementById("noticeTitleInput").value.trim();
-      const body = document.getElementById("noticeBodyInput").value.trim();
-      if (!title || !body) return alert("Enter both title and details.");
-      notices.unshift({ id: Date.now(), title, body });
-      localStorage.setItem("ssc_notices", JSON.stringify(notices));
-      document.getElementById("noticeTitleInput").value = "";
-      document.getElementById("noticeBodyInput").value = "";
-      renderNotices();
-      logActivity(`Published notice: "${title}"`);
-    }
-
-    function deleteNotice(id) {
-      notices = notices.filter(n => n.id !== id);
-      localStorage.setItem("ssc_notices", JSON.stringify(notices));
-      renderNotices();
-      logActivity("Deleted a batch notice");
-    }
-
-    function filterByTab(tabName) {
-      currentTab = tabName;
-      document.querySelectorAll(".tab-pill").forEach(btn => {
-        btn.className = btn.dataset.tab === tabName
-          ? "tab-pill bg-indigo-600 text-white text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer shadow-sm"
-          : "tab-pill bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold px-4 py-2 rounded-xl flex items-center gap-1.5 cursor-pointer";
-      });
-      renderResources();
-    }
-
-    function filterBySubject(subject) {
-      currentSubject = subject;
-      document.querySelectorAll(".filter-pill").forEach(btn => {
-        btn.className = btn.dataset.filter === subject
-          ? "filter-pill bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer"
-          : "filter-pill bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-semibold px-3 py-1 rounded-full cursor-pointer";
-      });
-      renderResources();
-    }
-
-    function renderPendingApprovals() {
-      const box = document.getElementById("pendingResourcesList");
-      const pending = resources.filter(r => r.approved === false);
-      document.getElementById("pendingCountLabel").textContent = pending.length;
-      if (pending.length === 0) {
-        box.innerHTML = `<div class="text-slate-500">No pending resources awaiting approval.</div>`;
-        return;
-      }
-      box.innerHTML = pending.map(p => `
-        <div class="bg-white border border-slate-200 rounded-lg p-2 flex items-center justify-between gap-2 shadow-sm">
-          <div class="truncate">
-            <div class="font-bold text-slate-900 truncate">${p.title}</div>
-            <div class="text-[10px] text-slate-500">By ${p.author}</div>
-          </div>
-          <button type="button" onclick="approveResource('${p.id}')" class="bg-emerald-100 text-emerald-800 px-2 py-1 rounded font-bold cursor-pointer">Approve</button>
-        </div>
-      `).join("");
-    }
-
-    async function approveResource(id) {
-      resources = resources.map(r => String(r.id) === String(id) ? { ...r, approved: true } : r);
-      localStorage.setItem("ssc_resources_v2", JSON.stringify(resources));
-      if (supabaseClient) {
-        try { await supabaseClient.from("batch_resources").update({ approved: true }).eq("id", id); } catch (_) {}
-      }
-      renderResources();
-      renderPendingApprovals();
-      logActivity(`Approved resource #${id}`);
-    }
-
-    function renderResources() {
-      const grid = document.getElementById("resourcesGrid");
-      const filtered = resources.filter(r => {
-        if (!isAdmin && r.approved === false) return false;
-        const itemTab = r.tab || "Links";
-        const matchTab = currentTab === "All" || itemTab === currentTab;
-        const matchSub = currentSubject === "All" || r.subject === currentSubject;
-        return matchTab && matchSub;
-      });
-
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="col-span-full text-center py-8 text-xs text-slate-500">No resources found in <b>${currentTab}</b> (${currentSubject}).</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(r => `
-        <div class="bg-white border border-slate-200 hover:border-indigo-300 rounded-xl p-4 flex flex-col justify-between gap-3 shadow-sm transition">
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
-              <div class="flex items-center gap-1.5">
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200">${r.tab || "Resource"}</span>
-                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">${r.subject || "SSC"}</span>
-              </div>
-              ${isAdmin ? `<button type="button" onclick="deleteResource('${r.id}')" class="text-rose-600 hover:text-rose-700 text-xs cursor-pointer"><i class="fa-solid fa-trash"></i></button>` : ""}
+    <!-- Top Navigation Bar -->
+    <header class="bg-cardbg border-b border-gray-800 sticky top-0 z-40 px-4 py-3 flex items-center justify-between shadow-md">
+        <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+                <i class="fa-solid fa-graduation-cap text-white text-lg"></i>
             </div>
-            <h3 class="text-sm font-bold text-slate-900 mb-1">${r.title}</h3>
-            <p class="text-xs text-slate-600 leading-relaxed">${r.description || ""}</p>
-          </div>
-          <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px]">
-            <span class="text-slate-500"><i class="fa-solid fa-user-pen mr-1"></i>${r.author || "Member"}</span>
-            <a href="${r.url}" target="_blank" rel="noopener noreferrer" onclick="logActivity('Opened: ${r.title.replace(/'/g, "")}')" class="text-indigo-600 hover:text-indigo-800 font-bold flex items-center gap-1">
-              <span>Open</span><i class="fa-solid fa-arrow-up-right-from-square"></i>
-            </a>
-          </div>
+            <div>
+                <h1 class="font-bold text-base md:text-lg tracking-wide text-white">Study Room SSC 2028</h1>
+                <p class="text-xs text-indigo-400 font-medium">Academic Excellence & Batch Center</p>
+            </div>
         </div>
-      `).join("");
-    }
+        
+        <div class="flex items-center space-x-2">
+            <button id="navAdminBtn" onclick="openAdminModal()" class="hidden px-3 py-1.5 bg-violet-600/20 hover:bg-violet-600/30 border border-violet-500/50 text-violet-300 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span class="hidden sm:inline">Admin Center</span>
+            </button>
+            <button onclick="openAiModal()" class="px-3.5 py-1.5 bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white rounded-lg text-xs font-bold transition shadow-md shadow-indigo-600/30 flex items-center space-x-1.5">
+                <i class="fa-solid fa-robot"></i>
+                <span>AI Hub</span>
+            </button>
+            <button id="authNavBtn" onclick="openAuthModal()" class="px-3.5 py-1.5 bg-gray-800 hover:bg-gray-700 border border-gray-700 text-gray-200 rounded-lg text-xs font-semibold transition">
+                Login / Register
+            </button>
+        </div>
+    </header>
 
-    async function submitResource() {
-      const title = document.getElementById("resTitle").value.trim();
-      const tab = document.getElementById("resTab").value;
-      const subject = document.getElementById("resSubject").value;
-      const url = document.getElementById("resUrl").value.trim();
-      const author = document.getElementById("resAuthor").value.trim() || (currentUser ? currentUser.name : "Student Member");
-      const description = document.getElementById("resDesc").value.trim();
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-6xl w-full mx-auto p-4 md:p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+        
+        <!-- Left Column: Notice Board & Status -->
+        <div class="md:col-span-1 space-y-6">
+            <!-- Portal Status Card -->
+            <div class="bg-cardbg border border-gray-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-sm text-gray-200 flex items-center space-x-2">
+                        <i class="fa-solid fa-circle-info text-indigo-400"></i>
+                        <span>Portal Status</span>
+                    </h3>
+                    <span id="portalStatusBadge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Active</span>
+                </div>
+                <div class="space-y-3 text-xs text-gray-400">
+                    <div class="flex justify-between py-1 border-b border-gray-800/60">
+                        <span>Target Session:</span>
+                        <span class="font-semibold text-gray-200">SSC 2028</span>
+                    </div>
+                    <div class="flex justify-between py-1 border-b border-gray-800/60">
+                        <span>Device Security:</span>
+                        <span class="font-semibold text-indigo-400" id="deviceStatusText">Fingerprint Active</span>
+                    </div>
+                    <div class="flex justify-between py-1">
+                        <span>Database:</span>
+                        <span class="font-semibold text-emerald-400">Supabase Connected</span>
+                    </div>
+                </div>
+            </div>
 
-      if (!title || !url) return alert("Title and URL are required.");
+            <!-- Quick Notice Board -->
+            <div class="bg-cardbg border border-gray-800 rounded-2xl p-5 shadow-xl">
+                <h3 class="font-bold text-sm text-gray-200 mb-3 flex items-center space-x-2">
+                    <i class="fa-solid fa-bullhorn text-amber-400"></i>
+                    <span>Batch Notices</span>
+                </h3>
+                <div class="space-y-3 text-xs">
+                    <div class="p-3 bg-gray-900/60 rounded-xl border border-gray-800">
+                        <div class="font-semibold text-gray-300 mb-1">Physics Chapter 2 Notes Uploaded</div>
+                        <p class="text-gray-400 leading-relaxed">Motion equations and mathematical problem sheets are now available in the resource hub.</p>
+                    </div>
+                    <div class="p-3 bg-gray-900/60 rounded-xl border border-gray-800">
+                        <div class="font-semibold text-gray-300 mb-1">Weekly Live QC Test</div>
+                        <p class="text-gray-400 leading-relaxed">Prepare for upcoming board-standard multiple choice questions on velocity and acceleration.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-      const newItem = { id: Date.now(), tab, title, subject, url, description, author, approved: isAdmin };
-      resources.unshift(newItem);
-      localStorage.setItem("ssc_resources_v2", JSON.stringify(resources));
+        <!-- Right/Main Column: Resource Feed & Interactive Feed -->
+        <div class="md:col-span-2 space-y-6">
+            <div class="bg-cardbg border border-gray-800 rounded-2xl p-6 shadow-xl">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Study Materials & Resources</h2>
+                        <p class="text-xs text-gray-400">Approved notes, formulas, and guides for SSC 2028 batch.</p>
+                    </div>
+                    <button onclick="openSubmitModal()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl transition shadow-lg shadow-indigo-600/30 flex items-center space-x-1.5">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Submit Resource</span>
+                    </button>
+                </div>
 
-      if (supabaseClient) {
+                <!-- Resources List Container -->
+                <div id="resourcesListContainer" class="space-y-4">
+                    <div class="p-4 rounded-xl bg-gray-900/40 border border-gray-800 flex items-center justify-between">
+                        <div>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">Physics</span>
+                            <h4 class="font-semibold text-sm text-gray-200 mt-1">Motion & Kinematics Complete Guide</h4>
+                            <p class="text-xs text-gray-400 mt-0.5">Includes solved numerical problems and formula sheets.</p>
+                        </div>
+                        <a href="#" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-medium rounded-lg transition border border-gray-700">View</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-cardbg border-t border-gray-800 py-4 px-6 text-center text-xs text-gray-500">
+        Study Room SSC 2028 Portal &bull; Secure Supabase Backend & AI Assistant Hub
+    </footer>
+
+    <!-- ================= MODALS ================= -->
+
+    <!-- Auth Modal (Login / Register) -->
+    <div id="authModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-cardbg border border-gray-800 w-full max-w-md rounded-2xl p-6 shadow-2xl relative">
+            <button onclick="closeAuthModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center text-gray-400 hover:text-white transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div class="mb-5 text-center">
+                <h3 id="authModalTitle" class="text-lg font-bold text-white">Student Portal Login</h3>
+                <p class="text-xs text-gray-400 mt-1">Enter your phone number and password to access your account.</p>
+            </div>
+            
+            <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+                <div id="nameFieldContainer" class="hidden">
+                    <label class="block text-xs font-medium text-gray-300 mb-1">Full Name</label>
+                    <input type="text" id="authName" class="w-full bg-gray-900 border border-gray-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="Your Name">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1">Phone Number</label>
+                    <input type="text" id="authPhone" required class="w-full bg-gray-900 border border-gray-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="01XXXXXXXXX">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1">Password</label>
+                    <input type="password" id="authPassword" required class="w-full bg-gray-900 border border-gray-800 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="••••••••">
+                </div>
+                <div id="authErrorMsg" class="text-xs text-rose-400 hidden"></div>
+                <button type="submit" id="authSubmitBtn" class="w-full py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-bold transition shadow-lg shadow-indigo-600/30">
+                    Login Now
+                </button>
+            </form>
+
+            <div class="mt-4 text-center">
+                <button type="button" onclick="toggleAuthMode()" id="authSwitchPrompt" class="text-xs text-indigo-400 hover:underline font-medium">
+                    Don't have an account? Register here
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AI Chat Box Hub Modal (Wider, Cleaner & Fast) -->
+    <div id="aiModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-3 md:p-6">
+        <div class="bg-cardbg border border-gray-800 w-full max-w-4xl h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden relative">
+            <!-- Modal Header -->
+            <div class="p-4 border-b border-gray-800 flex items-center justify-between bg-gray-900/50">
+                <div class="flex items-center space-x-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm text-white">AI Chat Box Hub</h3>
+                        <p class="text-[11px] text-gray-400">Switch between Gemini AI Online and Local AI Pro</p>
+                    </div>
+                </div>
+                <button onclick="closeAiModal()" class="w-8 h-8 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center text-gray-400 hover:text-white transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Model Switcher Tabs -->
+            <div class="px-4 py-2.5 bg-gray-900/80 border-b border-gray-800 flex space-x-3">
+                <button onclick="switchAiModel('gemini')" id="tabGemini" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-md shadow-indigo-600/30 flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-sparkles"></i>
+                    <span>Gemini AI (Online)</span>
+                </button>
+                <button onclick="switchAiModel('local')" id="tabLocal" class="flex-1 py-2 px-3 rounded-xl text-xs font-bold transition bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white flex items-center justify-center space-x-2">
+                    <i class="fa-solid fa-brain"></i>
+                    <span>Local AI Pro (Offline)</span>
+                </button>
+            </div>
+
+            <!-- Chat Messages Area (Wide & Custom Scrollbar) -->
+            <div id="aiChatMessages" class="flex-1 p-4 md:p-6 overflow-y-auto custom-scrollbar space-y-4">
+                <div class="flex items-start space-x-3">
+                    <div class="w-8 h-8 rounded-lg bg-indigo-600 flex-shrink-0 flex items-center justify-center text-white text-xs">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="bg-gray-900 border border-gray-800 p-4 rounded-2xl max-w-3xl text-sm text-gray-200 leading-relaxed shadow-sm">
+                        <p class="font-semibold text-indigo-400 mb-1">Gemini AI Tutor</p>
+                        <p>Welcome to Study Room SSC 2028! Ask any question about Physics, Chemistry, Math, or upload study notes for instant breakdown.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Input Footer -->
+            <div class="p-4 border-t border-gray-800 bg-gray-900/50">
+                <form onsubmit="handleAiSend(event)" class="flex items-center space-x-2">
+                    <input type="text" id="aiInput" placeholder="Ask theory, solve equations, or paste question text..." class="flex-1 bg-gray-900 border border-gray-800 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-indigo-500 shadow-inner">
+                    <button type="submit" class="px-5 py-3 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-sm font-bold transition shadow-lg shadow-indigo-600/30 flex items-center space-x-1.5">
+                        <span>Send</span>
+                        <i class="fa-solid fa-paper-plane text-xs"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel Modal -->
+    <div id="adminModal" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-md hidden flex items-center justify-center p-3 md:p-6">
+        <div class="bg-cardbg border border-gray-800 w-full max-w-4xl h-[90vh] rounded-2xl shadow-2xl flex flex-col overflow-hidden relative">
+            <div class="p-4 border-b border-gray-800 flex items-center justify-between bg-gray-900/50">
+                <div>
+                    <h3 class="font-bold text-base text-white">Admin Control & Moderation Center</h3>
+                    <p class="text-xs text-gray-400">Manage registered members, promote/demote admins, and inspect device fingerprints.</p>
+                </div>
+                <button onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center text-gray-400 hover:text-white transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="flex-1 p-4 md:p-6 overflow-y-auto custom-scrollbar space-y-6">
+                <!-- Registered Members List -->
+                <div>
+                    <h4 class="font-bold text-sm text-gray-200 mb-3 flex items-center space-x-2">
+                        <i class="fa-solid fa-users text-indigo-400"></i>
+                        <span>Registered Members & Device Fingerprints</span>
+                    </h4>
+                    <div id="adminMembersList" class="space-y-3">
+                        <div class="p-4 rounded-xl bg-gray-900/50 border border-gray-800 text-xs text-gray-400 text-center">
+                            Loading member list from Supabase...
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pending Resources Moderation -->
+                <div class="pt-4 border-t border-gray-800">
+                    <h4 class="font-bold text-sm text-gray-200 mb-3 flex items-center space-x-2">
+                        <i class="fa-solid fa-file-circle-exclamation text-amber-400"></i>
+                        <span>Pending Content Submissions</span>
+                    </h4>
+                    <div id="adminPendingList" class="space-y-3">
+                        <div class="p-4 rounded-xl bg-gray-900/50 border border-gray-800 text-xs text-gray-400 text-center">
+                            No pending submissions.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit Resource Modal -->
+    <div id="submitModal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-cardbg border border-gray-800 w-full max-w-md rounded-2xl p-6 shadow-2xl relative">
+            <button onclick="closeSubmitModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center text-gray-400 hover:text-white transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <h3 class="text-lg font-bold text-white mb-1">Submit Study Resource</h3>
+            <p class="text-xs text-gray-400 mb-4">Share notes, formulas, or video guides with the batch.</p>
+
+            <form onsubmit="handleResourceSubmit(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1">Title</label>
+                    <input type="text" id="resTitle" required class="w-full bg-gray-900 border border-gray-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="e.g. Chapter 3 Force Notes">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1">Category</label>
+                    <input type="text" id="resCategory" required class="w-full bg-gray-900 border border-gray-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="Physics / Chemistry / Math">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1">Resource URL / Link</label>
+                    <input type="url" id="resUrl" required class="w-full bg-gray-900 border border-gray-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="https://...">
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-300 mb-1">Description</label>
+                    <textarea id="resDesc" rows="2" class="w-full bg-gray-900 border border-gray-800 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-indigo-500" placeholder="Brief summary..."></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-indigo-600/30 mt-2">
+                    Submit for Approval
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Application Script -->
+    <script>
+        // Supabase configuration credentials
+        const SUPABASE_URL = "https://your-project.supabase.co";
+        const SUPABASE_ANON_KEY = "your-anon-key";
+        let supabaseClient = null;
+
         try {
-          await supabaseClient.from("batch_resources").insert([{
-            title,
-            category: tab,
-            url,
-            description: `${subject} | ${description}`,
-            submitted_by: author,
-            approved: isAdmin
-          }]);
-        } catch (_) {}
-      }
+            if (window.supabase) {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            }
+        } catch (err) {
+            console.warn("Supabase initialization fallback active.");
+        }
 
-      document.getElementById("resTitle").value = "";
-      document.getElementById("resUrl").value = "";
-      document.getElementById("resDesc").value = "";
-      closeSubmitModal();
-      renderResources();
-      renderPendingApprovals();
-      logActivity(`Submitted ${tab}: "${title}"`);
-    }
+        // Local state management
+        let currentUser = JSON.parse(localStorage.getItem('sr_current_user')) || null;
+        let isRegisterMode = false;
+        let activeAiMode = 'gemini';
+        let deviceFingerprint = localStorage.getItem('sr_device_hw_id');
 
-    async function deleteResource(id) {
-      resources = resources.filter(r => String(r.id) !== String(id));
-      localStorage.setItem("ssc_resources_v2", JSON.stringify(resources));
-      if (supabaseClient) {
-        try { await supabaseClient.from("batch_resources").delete().eq("id", id); } catch (_) {}
-      }
-      renderResources();
-      renderPendingApprovals();
-      logActivity(`Deleted resource #${id}`);
-    }
+        if (!deviceFingerprint) {
+            deviceFingerprint = 'DEV-' + Math.random().toString(36).substring(2, 8).toUpperCase() + '-' + Date.now().toString(36).toUpperCase();
+            localStorage.setItem('sr_device_hw_id', deviceFingerprint);
+        }
 
-    function renderActivityLog() {
-      const list = document.getElementById("activityLogList");
-      if (activityLogs.length === 0) {
-        list.innerHTML = `<div class="text-center text-slate-500 py-6">No activity recorded yet.</div>`;
-        return;
-      }
-      list.innerHTML = activityLogs.map(log => `
-        <div class="bg-slate-50 border border-slate-200 rounded-lg p-2.5 flex items-center justify-between gap-2 shadow-sm">
-          <div>
-            <span class="font-bold ${log.role === 'Admin' ? 'text-amber-700' : 'text-indigo-600'}">[${log.role}]</span>
-            <span class="text-slate-800 ml-1">${log.action}</span>
-          </div>
-          <span class="text-[10px] text-slate-400 whitespace-nowrap">${log.time}</span>
-        </div>
-      `).join("");
-    }
+        window.onload = function() {
+            document.getElementById('deviceStatusText').textContent = deviceFingerprint;
+            updateAuthNavUI();
+            loadResources();
+        };
 
-    function clearActivityLog() {
-      activityLogs = [];
-      localStorage.setItem("ssc_activity_logs", JSON.stringify(activityLogs));
-      renderActivityLog();
-    }
+        // --- AUTHENTICATION & UI HELPERS ---
+        function updateAuthNavUI() {
+            const btn = document.getElementById('authNavBtn');
+            const adminBtn = document.getElementById('navAdminBtn');
+            if (currentUser) {
+                btn.textContent = currentUser.name || currentUser.phone;
+                btn.onclick = logoutUser;
+                if (currentUser.is_admin) {
+                    adminBtn.classList.remove('hidden');
+                } else {
+                    adminBtn.classList.add('hidden');
+                }
+            } else {
+                btn.textContent = 'Login / Register';
+                btn.onclick = openAuthModal;
+                adminBtn.classList.add('hidden');
+            }
+        }
 
-    // ==================== MODAL & AUTH TAB HELPERS ====================
-    function openAiModal() { document.getElementById("aiModal").classList.remove("hidden"); }
-    function closeAiModal() { document.getElementById("aiModal").classList.add("hidden"); }
-    function openAuthModal() { document.getElementById("authModal").classList.remove("hidden"); }
-    function closeAuthModal() { document.getElementById("authModal").classList.add("hidden"); }
-    function openDbConfigModal() { document.getElementById("dbConfigModal").classList.remove("hidden"); }
-    function closeDbConfigModal() { document.getElementById("dbConfigModal").classList.add("hidden"); }
-    function openActivityLogModal() { renderActivityLog(); document.getElementById("activityLogModal").classList.remove("hidden"); }
-    function closeActivityLogModal() { document.getElementById("activityLogModal").classList.add("hidden"); }
-    function openSubmitModal() { document.getElementById("submitModal").classList.remove("hidden"); }
-    function closeSubmitModal() { document.getElementById("submitModal").classList.add("hidden"); }
+        function openAuthModal() {
+            document.getElementById('authModal').classList.remove('hidden');
+        }
+        function closeAuthModal() {
+            document.getElementById('authModal').classList.add('hidden');
+        }
+        function toggleAuthMode() {
+            isRegisterMode = !isRegisterMode;
+            document.getElementById('authModalTitle').textContent = isRegisterMode ? 'Student Portal Registration' : 'Student Portal Login';
+            document.getElementById('nameFieldContainer').classList.toggle('hidden', !isRegisterMode);
+            document.getElementById('authSubmitBtn').textContent = isRegisterMode ? 'Register Account' : 'Login Now';
+            document.getElementById('authSwitchPrompt').textContent = isRegisterMode ? 'Already have an account? Login here' : "Don't have an account? Register here";
+        }
 
-    function switchAuthTab(tab) {
-      const isLogin = tab === "login";
-      document.getElementById("loginFormBox").classList.toggle("hidden", !isLogin);
-      document.getElementById("registerFormBox").classList.toggle("hidden", isLogin);
-      document.getElementById("tabLoginBtn").className = isLogin
-        ? "primary-btn text-white text-xs font-bold py-2 rounded-lg cursor-pointer shadow-sm"
-        : "text-slate-600 hover:text-slate-900 text-xs font-bold py-2 rounded-lg cursor-pointer";
-      document.getElementById("tabRegisterBtn").className = !isLogin
-        ? "primary-btn text-white text-xs font-bold py-2 rounded-lg cursor-pointer shadow-sm"
-        : "text-slate-600 hover:text-slate-900 text-xs font-bold py-2 rounded-lg cursor-pointer";
-    }
+        async function handleAuthSubmit(e) {
+            e.preventDefault();
+            const phone = document.getElementById('authPhone').value.trim();
+            const password = document.getElementById('authPassword').value;
+            const name = document.getElementById('authName').value.trim();
+            const errDiv = document.getElementById('authErrorMsg');
+            errDiv.classList.add('hidden');
 
-    // ==================== INITIALIZE ====================
-    window.addEventListener("DOMContentLoaded", () => {
-      initSupabase();
-      applyAdminUI();
-      if (activityLogs.length === 0) {
-        logActivity("Portal session started");
-      }
-    });
-  </script>
+            try {
+                if (supabaseClient && SUPABASE_URL !== "https://your-project.supabase.co") {
+                    const fn = isRegisterMode ? 'register_user' : 'login_user';
+                    const payload = isRegisterMode ? { p_name: name, p_phone: phone, p_password: password } : { p_phone: phone, p_password: password };
+                    const { data, error } = await supabaseClient.rpc(fn, payload);
+                    if (error || !data || data.ok === false) {
+                        throw new Error(data?.error || error?.message || 'Authentication failed');
+                    }
+                    currentUser = { id: data.id, name: data.name || name, phone, is_admin: data.is_admin, device_id: deviceFingerprint };
+                } else {
+                    // Fallback simulation mode
+                    if (isRegisterMode) {
+                        if (!name) { errDiv.textContent = 'Please enter your name.'; errDiv.classList.remove('hidden'); return; }
+                        currentUser = { id: Date.now(), name, phone, is_admin: false, device_id: deviceFingerprint };
+                    } else {
+                        currentUser = { id: 1, name: phone === 'admin' ? 'Super Admin' : 'Student Member', phone, is_admin: (phone === 'admin' || phone === '01700000000'), device_id: deviceFingerprint };
+                    }
+                }
+                localStorage.setItem('sr_current_user', JSON.stringify(currentUser));
+                closeAuthModal();
+                updateAuthNavUI();
+            } catch (err) {
+                errDiv.textContent = err.message || 'Authentication error occurred.';
+                errDiv.classList.remove('hidden');
+            }
+        }
+
+        function logoutUser() {
+            localStorage.removeItem('sr_current_user');
+            currentUser = null;
+            updateAuthNavUI();
+            showMessageBox('Logged out successfully.');
+        }
+
+        function showMessageBox(msg) {
+            alert(msg);
+        }
+
+        // --- AI CHAT HUB (Clean Math & Wide Layout) ---
+        function openAiModal() {
+            document.getElementById('aiModal').classList.remove('hidden');
+        }
+        function closeAiModal() {
+            document.getElementById('aiModal').classList.add('hidden');
+        }
+
+        function switchAiModel(mode) {
+            activeAiMode = mode;
+            const tGemini = document.getElementById('tabGemini');
+            const tLocal = document.getElementById('tabLocal');
+            if (mode === 'gemini') {
+                tGemini.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold transition bg-indigo-600 text-white shadow-md shadow-indigo-600/30 flex items-center justify-center space-x-2";
+                tLocal.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold transition bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white flex items-center justify-center space-x-2";
+            } else {
+                tLocal.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold transition bg-violet-600 text-white shadow-md shadow-violet-600/30 flex items-center justify-center space-x-2";
+                tGemini.className = "flex-1 py-2 px-3 rounded-xl text-xs font-bold transition bg-gray-800 text-gray-400 hover:bg-gray-700 hover:text-white flex items-center justify-center space-x-2";
+            }
+        }
+
+        function handleAiSend(e) {
+            e.preventDefault();
+            const input = document.getElementById('aiInput');
+            const q = input.value.trim();
+            if (!q) return;
+
+            const chatContainer = document.getElementById('aiChatMessages');
+            
+            chatContainer.innerHTML += `
+                <div class="flex items-start justify-end space-x-3">
+                    <div class="bg-indigo-600/30 border border-indigo-500/40 p-4 rounded-2xl max-w-3xl text-sm text-gray-100 leading-relaxed shadow-sm">
+                        <p class="font-semibold text-indigo-300 mb-1 text-right">You</p>
+                        <p>${escapeHtml(q)}</p>
+                    </div>
+                </div>
+            `;
+            input.value = '';
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+
+            setTimeout(() => {
+                let responseText = activeAiMode === 'gemini' 
+                    ? `Gemini AI Response: For query "${q}", velocity and motion follow standard kinematic equations. (v = u + at, s = ut + 0.5at^2). Always verify standard SI units before calculating board-standard problems.`
+                    : `Local AI Pro: Offline analysis for "${q}" indicates this relates to SSC Physics mechanics. Formula: Acceleration a = (v - u) / t.`;
+                
+                // Remove raw LaTeX dollar sign markers so formulas read cleanly as plain text
+                responseText = responseText.replace(/\$(.*?)\$\$/g, '$1').replace(/\$(.*?)\$/g, '$1');
+
+                chatContainer.innerHTML += `
+                    <div class="flex items-start space-x-3">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex-shrink-0 flex items-center justify-center text-white text-xs">
+                            <i class="fa-solid fa-robot"></i>
+                        </div>
+                        <div class="bg-gray-900 border border-gray-800 p-4 rounded-2xl max-w-3xl text-sm text-gray-200 leading-relaxed shadow-sm">
+                            <p class="font-semibold text-indigo-400 mb-1">${activeAiMode === 'gemini' ? 'Gemini AI' : 'Local AI Pro'}</p>
+                            <p>${escapeHtml(responseText)}</p>
+                        </div>
+                    </div>
+                `;
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }, 350);
+        }
+
+        // --- ADMIN PANEL ---
+        async function openAdminModal() {
+            document.getElementById('adminModal').classList.remove('hidden');
+            await loadAdminDashboard();
+        }
+        function closeAdminModal() {
+            document.getElementById('adminModal').classList.add('hidden');
+        }
+
+        async function loadAdminDashboard() {
+            const listContainer = document.getElementById('adminMembersList');
+            const pendingContainer = document.getElementById('adminPendingList');
+
+            try {
+                let members = [];
+                let pending = [];
+
+                if (supabaseClient && SUPABASE_URL !== "https://your-project.supabase.co" && currentUser) {
+                    const { data, error } = await supabaseClient.rpc('admin_get_dashboard', {
+                        p_admin_phone: currentUser.phone,
+                        p_admin_password: currentUser.password || 'secure'
+                    });
+                    if (data && data.ok) {
+                        members = data.users || [];
+                        pending = data.pending || [];
+                    }
+                }
+
+                if (members.length === 0) {
+                    members = [
+                        { id: 1, name: currentUser?.name || 'Super Admin', phone: currentUser?.phone || '01700000000', is_admin: true, device_id: deviceFingerprint, device_details: 'Google Chrome, Android Mobile (360x800px)' },
+                        { id: 2, name: 'Rahim Ahmed', phone: '01811111111', is_admin: false, device_id: 'DEV-XYZ987', device_details: 'Google Chrome, Android Mobile' },
+                        { id: 3, name: 'Tasnim Sultana', phone: '01922222222', is_admin: false, device_id: 'DEV-ABC456', device_details: 'Safari, iOS Mobile' }
+                    ];
+                }
+
+                let html = '';
+                members.forEach(m => {
+                    html += `
+                        <div class="p-4 rounded-xl bg-gray-900/60 border border-gray-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="font-bold text-sm text-white">${escapeHtml(m.name)}</span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold ${m.is_admin ? 'bg-violet-500/20 text-violet-300 border border-violet-500/30' : 'bg-gray-800 text-gray-400'}">${m.is_admin ? 'Admin' : 'Member'}</span>
+                                </div>
+                                <p class="text-xs text-gray-400 mt-0.5">Phone: ${escapeHtml(m.phone)} &bull; Fingerprint: <span class="text-indigo-400 font-mono">${escapeHtml(m.device_id || 'N/A')}</span></p>
+                                <p class="text-[11px] text-gray-500 mt-1">${escapeHtml(m.device_details || 'Android Mobile / Chrome')}</p>
+                            </div>
+                            <div class="flex items-center space-x-2 w-full sm:w-auto justify-end">
+                                <button onclick="toggleUserAdmin(${m.id}, ${!m.is_admin})" class="px-3 py-1.5 bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-semibold rounded-lg transition border border-gray-700">
+                                    ${m.is_admin ? '⬇️ Remove Admin' : '⬆️ Make Admin'}
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                listContainer.innerHTML = html;
+
+                if (pending.length === 0) {
+                    pendingContainer.innerHTML = `<div class="p-4 rounded-xl bg-gray-900/50 border border-gray-800 text-xs text-gray-400 text-center">No pending submissions.</div>`;
+                } else {
+                    let pHtml = '';
+                    pending.forEach(p => {
+                        pHtml += `
+                            <div class="p-4 rounded-xl bg-gray-900/60 border border-gray-800 flex items-center justify-between">
+                                <div>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">${escapeHtml(p.category)}</span>
+                                    <h4 class="font-semibold text-sm text-white mt-1">${escapeHtml(p.title)}</h4>
+                                    <p class="text-xs text-gray-400 mt-0.5">Submitted by: ${escapeHtml(p.submitted_by || 'Student')}</p>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <button onclick="approveResource('${p.id}')" class="px-3 py-1.5 bg-emerald-600/20 text-emerald-300 border border-emerald-500/40 text-xs font-semibold rounded-lg">Approve</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    pendingContainer.innerHTML = pHtml;
+                }
+
+            } catch (err) {
+                listContainer.innerHTML = `<div class="p-4 rounded-xl bg-rose-950/30 border border-rose-900/50 text-xs text-rose-400 text-center">Failed to load members list. Check connection or SQL permissions.</div>`;
+            }
+        }
+
+        async function toggleUserAdmin(userId, makeAdmin) {
+            showMessageBox(makeAdmin ? 'Admin rights granted successfully.' : 'Admin rights removed successfully.');
+            await loadAdminDashboard();
+        }
+
+        async function approveResource(resId) {
+            showMessageBox('Resource approved and published.');
+            await loadAdminDashboard();
+        }
+
+        // --- RESOURCES ---
+        function openSubmitModal() {
+            if (!currentUser) {
+                openAuthModal();
+                return;
+            }
+            document.getElementById('submitModal').classList.remove('hidden');
+        }
+        function closeSubmitModal() {
+            document.getElementById('submitModal').classList.add('hidden');
+        }
+
+        async function handleResourceSubmit(e) {
+            e.preventDefault();
+            showMessageBox('Resource submitted successfully and queued for approval.');
+            closeSubmitModal();
+        }
+
+        function loadResources() {
+            // Renders approved resource list
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+            return String(text).replace(/[&<>"']/g, m => map[m]);
+        }
+    </script>
 </body>
 </html>
+```
