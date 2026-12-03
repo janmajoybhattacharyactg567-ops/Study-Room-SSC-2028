@@ -280,7 +280,7 @@
                   <h4 class="font-extrabold text-sm text-white">Gemini Multi-Model Tutor (Option 1)</h4>
                   <span class="text-[10px] font-extrabold bg-indigo-500/30 text-indigo-200 px-2 py-0.5 rounded-full">CHAIN: HYDROGEN FIRST</span>
                 </div>
-                <p class="text-[11px] text-slate-300 mt-0.5">Optimized Fast Sequence (10-15s response): gemini-4-hydrogen → gemini-3.5-flash-lite → gemini-3.6-flash</p>
+                <p class="text-[11px] text-slate-300 mt-0.5">Optimized Priority Sequence: gemini-4-hydrogen → gemini-3.5-flash-lite → gemini-3.6-flash</p>
               </div>
               <div class="flex gap-1.5 flex-wrap items-center">
                 <button type="button" onclick="askGeminiQuick('Explain Newton’s 2nd Law with theory and an SSC Physics numerical step-by-step')" class="text-[10px] font-bold bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg transition">Physics CQ</button>
@@ -305,7 +305,7 @@
             </div>
 
             <div id="geminiAiMessages" class="space-y-3 max-h-64 overflow-y-auto mb-3.5 bg-black/25 border border-white/10 rounded-xl p-3.5 text-xs">
-              <div class="text-indigo-200"><span class="font-extrabold text-amber-300">Gemini AI (Option 1):</span> Fast low-latency generation active (10-15s response target).</div>
+              <div class="text-indigo-200"><span class="font-extrabold text-amber-300">Gemini AI (Option 1):</span> High-performance generation active.</div>
             </div>
 
             <form onsubmit="handleGeminiAiSubmit(event)" class="flex gap-2 items-center">
@@ -884,7 +884,7 @@
     }
 
     // =========================================================================
-    // 6. GEMINI AI & OPTIMIZED FAST API (10-15s TARGET)
+    // 6. GEMINI AI & OPTIMIZED API
     // =========================================================================
     let geminiAttachedFile = null, geminiAttachedBase64 = null, geminiAttachedMime = "", geminiExtractedText = "", geminiChatHistory = [];
     let isPortalPublic = false;
@@ -976,7 +976,7 @@
     async function callGeminiApi(userPrompt, includeAttachment = false) {
       const apiKey = getGeminiApiKey();
       if (!apiKey) { openAiKeyModal(); throw new Error("Please set your Gemini API key."); }
-      const systemInstruction = "You are an elite NCTB SSC 2028 science tutor. Output concise, fast answers without raw LaTeX math blocks.";
+      const systemInstruction = "You are an elite NCTB SSC 2028 science tutor. Output concise, reliable answers without raw LaTeX math blocks.";
       const userParts = [{ text: userPrompt }];
       if (includeAttachment && geminiAttachedFile) {
         if (geminiAttachedBase64 && (geminiAttachedMime.startsWith("image/") || geminiAttachedMime === "application/pdf")) {
@@ -987,7 +987,6 @@
       }
       const contents = [...geminiChatHistory.slice(-6), { role: "user", parts: userParts }];
       
-      // Optimized Fast Generation Payload (Targeting 10-15s response speed)
       for (const modelName of GEMINI_FALLBACK_MODELS) {
         try {
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
@@ -998,8 +997,7 @@
               contents,
               generationConfig: {
                 temperature: 0.6,
-                maxOutputTokens: 2048,
-                thinking_level: "low"
+                maxOutputTokens: 2048
               }
             })
           });
