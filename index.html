@@ -271,13 +271,13 @@
       </div>
 
       <div class="overflow-y-auto flex-1 pr-0.5 space-y-4">
-        <!-- 1. Gemini AI Panel (Option 1 Model Chain) -->
+        <!-- 1. Gemini AI Panel -->
         <div id="ai-panel-gemini" class="ai-hub-panel space-y-4">
           <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-xl border border-indigo-500/30">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
-                  <h4 class="font-extrabold text-sm text-white">Gemini Multi-Model Tutor (Option 1)</h4>
+                  <h4 class="font-extrabold text-sm text-white">Gemini Multi-Model Tutor</h4>
                   <span class="text-[10px] font-extrabold bg-indigo-500/30 text-indigo-200 px-2 py-0.5 rounded-full">CHAIN: HYDROGEN FIRST</span>
                 </div>
                 <p class="text-[11px] text-slate-300 mt-0.5">Optimized Priority Sequence: gemini-4-hydrogen → gemini-3.5-flash-lite → gemini-3.6-flash</p>
@@ -305,17 +305,17 @@
             </div>
 
             <div id="geminiAiMessages" class="space-y-3 max-h-64 overflow-y-auto mb-3.5 bg-black/25 border border-white/10 rounded-xl p-3.5 text-xs">
-              <div class="text-indigo-200"><span class="font-extrabold text-amber-300">Gemini AI (Option 1):</span> High-performance generation active.</div>
+              <div class="text-indigo-200"><span class="font-extrabold text-amber-300">Gemini AI:</span> High-performance generation active.</div>
             </div>
 
             <form onsubmit="handleGeminiAiSubmit(event)" class="flex gap-2 items-center">
-              <input id="geminiAiInput" type="text" placeholder="Ask Gemini AI or enter diagram topic..." class="flex-1 min-w-0 bg-white/10 border border-white/25 focus:border-indigo-400 text-white placeholder-slate-400 rounded-xl px-3 py-2.5 text-xs outline-none" required />
+              <input id="geminiAiInput" type="text" placeholder="Type your question or custom diagram topic here..." class="flex-1 min-w-0 bg-white/10 border border-white/25 focus:border-indigo-400 text-white placeholder-slate-400 rounded-xl px-3 py-2.5 text-xs outline-none" required />
               <button id="geminiSendBtn" type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow-md transition shrink-0 whitespace-nowrap">Ask Gemini</button>
             </form>
           </div>
         </div>
 
-        <!-- 2. Local AI Panel (Real Browser LLM Engine - Broadened & Flawless) -->
+        <!-- 2. Local AI Panel -->
         <div id="ai-panel-local" class="ai-hub-panel hidden space-y-4">
           <div class="bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-xl border border-teal-500/30">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
@@ -344,14 +344,6 @@
       </div>
     </div>
   </div>
-
-  <!-- Footer -->
-  <footer class="border-t border-slate-200/70 bg-white/60 backdrop-blur-sm mt-10">
-    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
-      <span class="font-semibold text-slate-700">Study Room SSC 2028 (Option 1)</span>
-      <span>Built for collaborative learning &bull; Moderated by Batch Admins</span>
-    </div>
-  </footer>
 
   <!-- AI API Key Setup Modal -->
   <div id="aiKeyModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
@@ -536,7 +528,6 @@
     const SUPABASE_ANON_KEY = "sb_publishable_-4SxZGajx_1f2ZNjAvZnew_Jhl6039n";
 
     const DEFAULT_GEMINI_API_KEY = "";
-    // OPTION 1 MODEL CHAIN: gemini-4-hydrogen first with fast fallback sequence
     const GEMINI_FALLBACK_MODELS = [
       "gemini-4-hydrogen",
       "gemini-3.5-flash-lite",
@@ -856,7 +847,6 @@
         } catch (e) {}
       }
 
-      // Broadened fallback intelligence engine answering any topic cleanly without hardcoded bottlenecks
       const q = promptText.trim();
       return `<strong>Local AI Pro Analysis</strong>:<br>` +
              `Regarding your question: <em>"${escapeHtml(q)}"</em><br><br>` +
@@ -866,16 +856,29 @@
     }
 
     // =========================================================================
-    // 5. CLEAN MARKDOWN & LATEX ARTIFACT REMOVER
+    // 5. CLEAN MARKDOWN & LATEX ARTIFACT REMOVER (FIXED)
     // =========================================================================
     function cleanAiText(rawText) {
       if (!rawText) return "";
-      return String(rawText)
-        .replace(/\$([0-9,.]+)\s*\\text\{\s*([a-zA-Z]+)\}\s*\$/g, "$1 $2")
-        .replace(/\$([^$]+)\$/g, "$1")
-        .replace(/\\text\{([^}]+)\}/g, "$1")
-        .replace(/\\quad/g, " ")
-        .replace(/\\times/g, "×");
+      let text = String(rawText);
+      
+      // Convert LaTeX fractions \frac{a}{b} -> (a) / (b)
+      text = text.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, "($1) / ($2)");
+      
+      // Convert square roots \sqrt{x} -> √(x)
+      text = text.replace(/\\sqrt\{([^}]+)\}/g, "√($1)");
+      
+      // Convert common math symbols
+      text = text.replace(/\\pm/g, "±");
+      text = text.replace(/\\times/g, "×");
+      text = text.replace(/\\quad/g, " ");
+      text = text.replace(/\\text\{([^}]+)\}/g, "$1");
+      
+      // Clean up leftover math delimiter $ signs
+      text = text.replace(/\$([^$]+)\$/g, "$1");
+      text = text.replace(/\$/g, "");
+      
+      return text;
     }
 
     function formatMarkdown(raw) {
@@ -976,7 +979,7 @@
     async function callGeminiApi(userPrompt, includeAttachment = false) {
       const apiKey = getGeminiApiKey();
       if (!apiKey) { openAiKeyModal(); throw new Error("Please set your Gemini API key."); }
-      const systemInstruction = "You are an elite NCTB SSC 2028 science tutor. Output concise, reliable answers without raw LaTeX math blocks.";
+      const systemInstruction = "You are an elite NCTB SSC 2028 science tutor. Output concise, reliable answers.";
       const userParts = [{ text: userPrompt }];
       if (includeAttachment && geminiAttachedFile) {
         if (geminiAttachedBase64 && (geminiAttachedMime.startsWith("image/") || geminiAttachedMime === "application/pdf")) {
