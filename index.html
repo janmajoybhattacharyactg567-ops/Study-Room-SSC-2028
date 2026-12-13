@@ -13,10 +13,6 @@
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mathjs/13.1.1/math.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-  <script type="module">
-    import { pipeline } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.1.2';
-    window.transformersPipeline = pipeline;
-  </script>
   <style>
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -316,13 +312,14 @@
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
-                  <h4 class="font-extrabold text-sm text-white">Browser Local AI Engine</h4>
+                  <h4 class="font-extrabold text-sm text-white">Local AI Pro (SmolLM2-360M • Web Worker)</h4>
                   <span id="localModelStatusBadge" class="text-[10px] font-extrabold bg-amber-500/30 text-amber-200 px-2 py-0.5 rounded-full">STATUS: STANDBY</span>
                 </div>
-                <p class="text-[11px] text-slate-300 mt-0.5">Runs in-browser model when loaded (first download may take time and memory)</p>
+                <p class="text-[11px] text-slate-300 mt-0.5">Free, zero-key background worker with live token streaming</p>
               </div>
               <div class="flex gap-1.5 flex-wrap">
                 <button type="button" onclick="initLocalAiModel()" class="text-[10px] font-bold bg-teal-500 hover:bg-teal-600 text-slate-950 px-2.5 py-1 rounded-lg transition">Load Local Model</button>
+                <button type="button" onclick="clearLocalChat()" class="text-[10px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 px-2.5 py-1 rounded-lg transition">Clear</button>
               </div>
             </div>
 
@@ -331,7 +328,7 @@
             </div>
 
             <form onsubmit="handleLocalAiSubmit(event)" class="flex gap-2 items-center">
-              <input id="localAiInput" type="text" placeholder="Ask a question..." class="flex-1 min-w-0 bg-white/10 border border-white/25 focus:border-teal-400 text-white placeholder-slate-400 rounded-xl px-3 py-2.5 text-xs outline-none" required />
+              <input id="localAiInput" type="text" placeholder="Ask science, math, or multi-part study questions..." class="flex-1 min-w-0 bg-white/10 border border-white/25 focus:border-teal-400 text-white placeholder-slate-400 rounded-xl px-3 py-2.5 text-xs outline-none" required />
               <button type="submit" class="bg-teal-500 hover:bg-teal-600 text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow-md transition shrink-0 whitespace-nowrap">Ask Local AI</button>
             </form>
           </div>
@@ -539,7 +536,7 @@
     let allResources = [];
 
     // =========================================================================
-    // 1. BROWSER SESSION ID (LOCALSTORAGE-SCOPED, NOT HARDWARE IMEI)
+    // 1. BROWSER SESSION ID
     // =========================================================================
     function getDetailedDeviceInfo() {
       const ua = navigator.userAgent || "";
@@ -786,11 +783,14 @@
     }
 
     // =========================================================================
-    // 4. BROWSER LOCAL AI ENGINE (REAL MODEL WHEN LOADED, NO FAKE FILLER)
+    // 4. MULTI-TALENTED LOCAL AI (WEB WORKER + WEBGPU + STREAMING + ZERO KEYS)
     // =========================================================================
-    let localAiPipeline = null;
-    let localAiLoading = false;
+    let localWorker = null;
+    let localModelReady = false;
+    let localModelLoading = false;
     let localChatHistory = [];
+    let activeLocalBubble = null;
+    let activeLocalRawText = "";
 
     function updateLocalStatus(text, state) {
       const badge = document.getElementById("localModelStatusBadge");
@@ -805,83 +805,129 @@
       }
     }
 
-    async function initLocalAiModel() {
-      if (localAiPipeline) return localAiPipeline;
-      if (localAiLoading) {
-        while (localAiLoading) {
-          await new Promise(r => setTimeout(r, 250));
-        }
-        return localAiPipeline;
-      }
-
-      localAiLoading = true;
-      updateLocalStatus("STATUS: LOADING MODEL...", "loading");
-      const statusMsg = appendLocalAiMessage(
-        "System",
-        "<span class='italic text-teal-200'>Loading browser AI model (first download can take time and memory)...</span>",
-        false
-      );
-
-      try {
-        if (!window.transformersPipeline) {
-          throw new Error("Transformers.js did not load.");
-        }
-        localAiPipeline = await window.transformersPipeline(
-          "text-generation",
-          "onnx-community/Qwen2.5-0.5B-Instruct",
-          {
-            dtype: "q4",
-            progress_callback: (progress) => {
-              if (progress && progress.status === "progress" && typeof progress.progress === "number") {
-                updateLocalStatus(`STATUS: ${Math.round(progress.progress)}%`, "loading");
-              }
-            }
-          }
-        );
-        updateLocalStatus("STATUS: LOADED", "ready");
-        statusMsg.innerHTML = `<div class="bg-white/10 p-3 rounded-xl leading-relaxed"><span class="font-bold text-amber-300">System:</span> Local model loaded.</div>`;
-        return localAiPipeline;
-      } catch (err) {
-        updateLocalStatus("STATUS: UNAVAILABLE", "error");
-        statusMsg.innerHTML = `<div class="bg-white/10 p-3 rounded-xl leading-relaxed"><span class="font-bold text-rose-300">System:</span> Could not load model (${escapeHtml(err.message)}). Try <strong>1. Gemini AI (Online)</strong>.</div>`;
-        return null;
-      } finally {
-        localAiLoading = false;
-      }
+    function clearLocalChat() {
+      localChatHistory = [];
+      const box = document.getElementById("localAiMessages");
+      if (box) box.innerHTML = `<div class="text-teal-200">Chat cleared!</div>`;
     }
 
-    async function generateRealLocalReply(promptText) {
-      const pipe = await initLocalAiModel();
-      if (!pipe) {
-        return "Local model could not be loaded on this device. Please use **1. Gemini AI (Online)**.";
-      }
+    function createLocalAiWorker() {
+      if (localWorker) return localWorker;
 
-      const messages = [
-        { role: "system", content: "You are a helpful study assistant. Answer clearly and concisely without raw LaTeX backslashes." },
-        ...localChatHistory.slice(-4),
-        { role: "user", content: promptText }
-      ];
+      const workerCode = `
+        import { pipeline, TextStreamer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1';
 
-      const output = await pipe(messages, {
-        max_new_tokens: 400,
-        temperature: 0.6,
-        do_sample: true
-      });
+        let generator = null;
+        const MODEL_ID = 'HuggingFaceTB/SmolLM2-360M-Instruct';
 
-      let replyText = "";
-      const generated = output?.[0]?.generated_text;
-      if (Array.isArray(generated)) {
-        replyText = generated[generated.length - 1]?.content || "";
-      } else if (typeof generated === "string") {
-        replyText = generated;
-      }
+        self.onmessage = async (e) => {
+          const { type, messages } = e.data;
 
-      replyText = replyText.trim();
-      if (replyText) {
-        localChatHistory.push({ role: "user", content: promptText });
-        localChatHistory.push({ role: "assistant", content: replyText });
-      }
-      return replyText || "No response was generated.";
+          if (type === 'load') {
+            if (generator) {
+              self.postMessage({ type: 'ready' });
+              return;
+            }
+            try {
+              const device = (typeof navigator !== 'undefined' && navigator.gpu) ? 'webgpu' : 'wasm';
+              generator = await pipeline('text-generation', MODEL_ID, {
+                dtype: 'q4',
+                device,
+                progress_callback: (p) => {
+                  if (p && p.status === 'progress' && typeof p.progress === 'number') {
+                    self.postMessage({ type: 'progress', progress: Math.round(p.progress) });
+                  }
+                }
+              });
+              self.postMessage({ type: 'ready', device });
+            } catch (err) {
+              self.postMessage({ type: 'error', error: err.message || 'Model failed to load.' });
+            }
+          }
+
+          if (type === 'generate') {
+            try {
+              if (!generator) {
+                throw new Error('Model not loaded yet.');
+              }
+              const streamer = new TextStreamer(generator.tokenizer, {
+                skip_prompt: true,
+                skip_special_tokens: true,
+                callback_function: (tokenText) => {
+                  self.postMessage({ type: 'token', token: tokenText });
+                }
+              });
+
+              await generator(messages, {
+                max_new_tokens: 320,
+                temperature: 0.45,
+                do_sample: true,
+                repetition_penalty: 1.12,
+                streamer
+              });
+
+              self.postMessage({ type: 'done' });
+            } catch (err) {
+              self.postMessage({ type: 'error', error: err.message || 'Generation failed.' });
+            }
+          }
+        };
+      `;
+
+      const blob = new Blob([workerCode], { type: "application/javascript" });
+      localWorker = new Worker(URL.createObjectURL(blob), { type: "module" });
+
+      localWorker.onmessage = (e) => {
+        const msg = e.data;
+        if (msg.type === "progress") {
+          updateLocalStatus(`DOWNLOADING: ${msg.progress}%`, "loading");
+        } else if (msg.type === "ready") {
+          localModelReady = true;
+          localModelLoading = false;
+          updateLocalStatus(`READY (${(msg.device || "LOCAL").toUpperCase()})`, "ready");
+          if (window._pendingLocalMessages) {
+            const pending = window._pendingLocalMessages;
+            window._pendingLocalMessages = null;
+            localWorker.postMessage({ type: "generate", messages: pending });
+          }
+        } else if (msg.type === "token") {
+          activeLocalRawText += msg.token;
+          if (activeLocalBubble) {
+            activeLocalBubble.innerHTML = `<div class="bg-white/10 p-3 rounded-xl leading-relaxed"><span class="font-bold text-amber-300">Local AI Pro:</span> ${formatMarkdown(activeLocalRawText)}</div>`;
+            const box = document.getElementById("localAiMessages");
+            if (box) box.scrollTop = box.scrollHeight;
+          }
+        } else if (msg.type === "done") {
+          const finalReply = activeLocalRawText.trim();
+          if (finalReply && window._lastLocalUserPrompt) {
+            localChatHistory.push({ role: "user", content: window._lastLocalUserPrompt });
+            localChatHistory.push({ role: "assistant", content: finalReply });
+          }
+          activeLocalBubble = null;
+          activeLocalRawText = "";
+        } else if (msg.type === "error") {
+          localModelLoading = false;
+          updateLocalStatus("STATUS: ERROR", "error");
+          if (activeLocalBubble) {
+            activeLocalBubble.innerHTML = `<div class="bg-white/10 p-3 rounded-xl leading-relaxed"><span class="font-bold text-rose-300">Local AI:</span> ${escapeHtml(msg.error)}</div>`;
+          }
+        }
+      };
+
+      return localWorker;
+    }
+
+    function initLocalAiModel() {
+      const worker = createLocalAiWorker();
+      if (localModelReady || localModelLoading) return;
+      localModelLoading = true;
+      updateLocalStatus("STARTING WORKER...", "loading");
+      appendLocalAiMessage(
+        "System",
+        "<span class='italic text-teal-200'>Loading SmolLM2-360M in a background thread...</span>",
+        false
+      );
+      worker.postMessage({ type: "load" });
     }
 
     function appendLocalAiMessage(sender, html, isUser) {
@@ -897,7 +943,7 @@
       return d;
     }
 
-    async function handleLocalAiSubmit(e) {
+    function handleLocalAiSubmit(e) {
       e.preventDefault();
       const input = document.getElementById("localAiInput");
       const query = input.value.trim();
@@ -905,17 +951,34 @@
       input.value = "";
 
       appendLocalAiMessage("You", query, true);
-      const thinkingBubble = appendLocalAiMessage(
+      activeLocalRawText = "";
+      window._lastLocalUserPrompt = query;
+      activeLocalBubble = appendLocalAiMessage(
         "Local AI Pro",
-        "<span class='italic text-teal-200'>Thinking...</span>",
+        "<span class='italic text-teal-200'>Thinking in background...</span>",
         false
       );
 
-      try {
-        const reply = await generateRealLocalReply(query);
-        thinkingBubble.innerHTML = `<div class="bg-white/10 p-3 rounded-xl leading-relaxed"><span class="font-bold text-amber-300">Local AI Pro:</span> ${formatMarkdown(reply)}</div>`;
-      } catch (err) {
-        thinkingBubble.innerHTML = `<div class="bg-white/10 p-3 rounded-xl leading-relaxed"><span class="font-bold text-rose-300">Error:</span> ${escapeHtml(err.message)}</div>`;
+      const tutorSystemPrompt =
+        "You are a multi-talented SSC 2028 study tutor specializing in Science, Math, and general knowledge. " +
+        "Answer every sub-question clearly in numbered steps, show formulas and reasoning, and write clean symbols without raw LaTeX backslashes.";
+
+      const messages = [
+        { role: "system", content: tutorSystemPrompt },
+        ...localChatHistory.slice(-4),
+        { role: "user", content: query }
+      ];
+
+      const worker = createLocalAiWorker();
+      if (!localModelReady) {
+        window._pendingLocalMessages = messages;
+        if (!localModelLoading) {
+          localModelLoading = true;
+          updateLocalStatus("LOADING MODEL...", "loading");
+          worker.postMessage({ type: "load" });
+        }
+      } else {
+        worker.postMessage({ type: "generate", messages });
       }
     }
 
@@ -1454,3 +1517,4 @@
   </script>
 </body>
 </html>
+
