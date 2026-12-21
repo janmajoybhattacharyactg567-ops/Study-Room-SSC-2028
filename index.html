@@ -242,39 +242,29 @@
     </div>
   </footer>
 
-  <!-- AI CHAT BOX HUB MODAL -->
+  <!-- AI CHAT BOX MODAL (GEMINI AI ONLY) -->
   <div id="aiChatHubModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-6">
     <div class="bg-slate-900 rounded-3xl max-w-4xl w-full p-4 sm:p-6 shadow-2xl border border-indigo-500/40 max-h-[92vh] flex flex-col">
       <div class="flex items-center justify-between pb-3.5 border-b border-white/10 mb-3.5 gap-2">
         <div class="min-w-0">
-          <h3 class="font-extrabold text-base sm:text-lg text-white truncate">🤖 AI Chat Box Hub</h3>
-          <p class="text-[11px] sm:text-xs text-slate-300">Switch between Gemini AI and Local AI</p>
+          <h3 class="font-extrabold text-base sm:text-lg text-white truncate">🤖 Gemini AI Assistant</h3>
+          <p class="text-[11px] sm:text-xs text-slate-300">Fast, clear answers for any question, file solving &amp; diagrams</p>
         </div>
         <button onclick="closeAiChatHubModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs shrink-0">✕</button>
       </div>
 
-      <div class="flex gap-2 mb-4 shrink-0 overflow-x-auto no-scrollbar">
-        <button type="button" onclick="switchAiHubTab('gemini')" id="hub-tab-gemini" class="ai-hub-tab bg-gradient-to-r from-indigo-600 to-blue-600 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-md transition shrink-0 whitespace-nowrap">
-          ✨ 1. Gemini AI (Online)
-        </button>
-        <button type="button" onclick="switchAiHubTab('local')" id="hub-tab-local" class="ai-hub-tab bg-white/10 hover:bg-white/20 text-slate-300 px-3.5 py-2 rounded-xl text-xs font-extrabold transition shrink-0 whitespace-nowrap">
-          🧠 2. Local AI Pro
-        </button>
-      </div>
-
       <div class="overflow-y-auto flex-1 pr-0.5 space-y-4">
-        <!-- 1. Gemini AI Panel -->
         <div id="ai-panel-gemini" class="ai-hub-panel space-y-4">
           <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-xl border border-indigo-500/30">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
                 <div class="flex items-center gap-2 flex-wrap">
-                  <h4 class="font-extrabold text-sm text-white">Gemini Multi-Model Tutor</h4>
+                  <h4 class="font-extrabold text-sm text-white">Gemini AI Tutor</h4>
                 </div>
-                <p class="text-[11px] text-slate-300 mt-0.5">Ask questions, attach files, or draw diagrams</p>
+                <p class="text-[11px] text-slate-300 mt-0.5">Fast, concise answers for any question</p>
               </div>
               <div class="flex gap-1.5 flex-wrap items-center">
-                <button type="button" onclick="askGeminiQuick('Explain Newton’s 2nd Law with theory and an SSC Physics numerical step-by-step')" class="text-[10px] font-bold bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg transition">Physics CQ</button>
+                <button type="button" onclick="askGeminiQuick('Explain Newton’s 2nd Law with theory and a numerical step-by-step')" class="text-[10px] font-bold bg-white/10 hover:bg-white/20 px-2.5 py-1 rounded-lg transition">Physics CQ</button>
                 <button type="button" onclick="generateGeminiDiagramFromInput()" class="text-[10px] font-bold bg-fuchsia-500/25 hover:bg-fuchsia-500/40 text-fuchsia-200 border border-fuchsia-400/30 px-2.5 py-1 rounded-lg transition">🎨 Draw Diagram</button>
                 <button type="button" onclick="clearGeminiChat()" class="text-[10px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 px-2.5 py-1 rounded-lg transition">Clear</button>
                 <button type="button" onclick="openAiKeyModal()" class="text-[10px] font-bold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-400/30 px-2.5 py-1 rounded-lg transition">⚙️ Gemini Key</button>
@@ -296,40 +286,12 @@
             </div>
 
             <div id="geminiAiMessages" class="space-y-3 max-h-64 overflow-y-auto mb-3.5 bg-black/25 border border-white/10 rounded-xl p-3.5 text-xs">
-              <div class="text-indigo-200"><span class="font-extrabold text-amber-300">Gemini AI:</span> Ready to help with your study questions.</div>
+              <div class="text-indigo-200"><span class="font-extrabold text-amber-300">Gemini AI:</span> Ready to answer any question quickly and clearly.</div>
             </div>
 
             <form onsubmit="handleGeminiAiSubmit(event)" class="flex gap-2 items-center">
-              <input id="geminiAiInput" type="text" placeholder="Type your question or custom diagram topic here..." class="flex-1 min-w-0 bg-white/10 border border-white/25 focus:border-indigo-400 text-white placeholder-slate-400 rounded-xl px-3 py-2.5 text-xs outline-none" required />
+              <input id="geminiAiInput" type="text" placeholder="Ask any question or diagram topic..." class="flex-1 min-w-0 bg-white/10 border border-white/25 focus:border-indigo-400 text-white placeholder-slate-400 rounded-xl px-3 py-2.5 text-xs outline-none" required />
               <button id="geminiSendBtn" type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-3.5 py-2.5 rounded-xl shadow-md transition shrink-0 whitespace-nowrap">Ask Gemini</button>
-            </form>
-          </div>
-        </div>
-
-        <!-- 2. Local AI Panel -->
-        <div id="ai-panel-local" class="ai-hub-panel hidden space-y-4">
-          <div class="bg-gradient-to-br from-slate-900 via-teal-950 to-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-xl border border-teal-500/30">
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-              <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h4 class="font-extrabold text-sm text-white">Local AI Pro (SmolLM2-360M • Web Worker)</h4>
-                  <span id="localModelStatusBadge" class="text-[10px] font-extrabold bg-amber-500/30 text-amber-200 px-2 py-0.5 rounded-full">STATUS: STANDBY</span>
-                </div>
-                <p class="text-[11px] text-slate-300 mt-0.5">Free, zero-key background worker with live token streaming</p>
-              </div>
-              <div class="flex gap-1.5 flex-wrap">
-                <button type="button" onclick="initLocalAiModel()" class="text-[10px] font-bold bg-teal-500 hover:bg-teal-600 text-slate-950 px-2.5 py-1 rounded-lg transition">Load Local Model</button>
-                <button type="button" onclick="clearLocalChat()" class="text-[10px] font-bold bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 px-2.5 py-1 rounded-lg transition">Clear</button>
-              </div>
-            </div>
-
-            <div id="localAiMessages" class="space-y-3 max-h-64 overflow-y-auto mb-3.5 bg-black/25 border border-white/10 rounded-xl p-3.5 text-xs">
-              <div class="text-teal-200"><span class="font-extrabold text-amber-300">Local AI Pro:</span> Click <strong>"Load Local Model"</strong> or ask a question below.</div>
-            </div>
-
-            <form onsubmit="handleLocalAiSubmit(event)" class="flex gap-2 items-center">
-              <input id="localAiInput" type="text" placeholder="Ask science, math, or multi-part study questions..." class="flex-1 min-w-0 bg-white/10 border border-white/25 focus:border-teal-400 text-white placeholder-slate-400 rounded-xl px-3 py-2.5 text-xs outline-none" required />
-              <button type="submit" class="bg-teal-500 hover:bg-teal-600 text-slate-950 font-extrabold text-xs px-3.5 py-2.5 rounded-xl shadow-md transition shrink-0 whitespace-nowrap">Ask Local AI</button>
             </form>
           </div>
         </div>
@@ -364,17 +326,17 @@
   <!-- Dedicated Activity Log Modal -->
   <div id="activityLogModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl border border-slate-100 max-h-[85vh] flex flex-col">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
-        <div>
+      <div class="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+        <div class="min-w-0 flex-1">
           <h3 class="font-extrabold text-base text-slate-900">📋 Security &amp; Activity Log</h3>
           <p class="text-xs text-slate-500">Session &amp; action history</p>
+          <div class="flex items-center gap-2 flex-wrap mt-3">
+            <button type="button" id="toggleLogAlertsBtn" onclick="toggleActivityNotifications()" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-900 text-xs font-extrabold px-3 py-2 rounded-xl transition">🔔 Alerts: ON</button>
+            <button type="button" onclick="saveLogsToDevice()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-sm transition active:scale-95">💾 Export Logs (.txt)</button>
+            <button type="button" onclick="clearAllActivityLogs()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-2 rounded-xl transition">Clear Logs</button>
+          </div>
         </div>
-        <div class="flex items-center gap-2 flex-wrap">
-          <button type="button" id="toggleLogAlertsBtn" onclick="toggleActivityNotifications()" class="bg-indigo-100 hover:bg-indigo-200 text-indigo-900 text-xs font-extrabold px-3 py-2 rounded-xl transition">🔔 Alerts: ON</button>
-          <button type="button" onclick="saveLogsToDevice()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl shadow-sm transition active:scale-95">💾 Export Logs (.txt)</button>
-          <button type="button" onclick="clearAllActivityLogs()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-2 rounded-xl transition">Clear Logs</button>
-          <button type="button" onclick="closeActivityLogModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold text-xs">✕</button>
-        </div>
+        <button type="button" onclick="closeActivityLogModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold text-xs shrink-0">✕</button>
       </div>
       <div class="mb-4">
         <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 mb-1.5">Live Modification Alerts</div>
@@ -520,8 +482,7 @@
     const SUPABASE_ANON_KEY = "sb_publishable_-4SxZGajx_1f2ZNjAvZnew_Jhl6039n";
 
     const DEFAULT_GEMINI_API_KEY = "";
-    const GEMINI_FALLBACK_MODELS = [
-      "gemini-4-hydrogen",
+    const GEMINI_MODELS = [
       "gemini-3.5-flash-lite",
       "gemini-3.6-flash"
     ];
@@ -783,207 +744,7 @@
     }
 
     // =========================================================================
-    // 4. MULTI-TALENTED LOCAL AI (WEB WORKER + WEBGPU + STREAMING + ZERO KEYS)
-    // =========================================================================
-    let localWorker = null;
-    let localModelReady = false;
-    let localModelLoading = false;
-    let localChatHistory = [];
-    let activeLocalBubble = null;
-    let activeLocalRawText = "";
-
-    function updateLocalStatus(text, state) {
-      const badge = document.getElementById("localModelStatusBadge");
-      if (!badge) return;
-      badge.textContent = text;
-      if (state === "ready") {
-        badge.className = "text-[10px] font-extrabold bg-emerald-500/25 text-emerald-200 border border-emerald-400/30 px-2 py-0.5 rounded-full";
-      } else if (state === "error") {
-        badge.className = "text-[10px] font-extrabold bg-rose-500/25 text-rose-200 border border-rose-400/30 px-2 py-0.5 rounded-full";
-      } else {
-        badge.className = "text-[10px] font-extrabold bg-amber-500/30 text-amber-200 px-2 py-0.5 rounded-full animate-pulse";
-      }
-    }
-
-    function clearLocalChat() {
-      localChatHistory = [];
-      const box = document.getElementById("localAiMessages");
-      if (box) box.innerHTML = `<div class="text-teal-200">Chat cleared!</div>`;
-    }
-
-    function createLocalAiWorker() {
-      if (localWorker) return localWorker;
-
-      const workerCode = `
-        import { pipeline, TextStreamer } from 'https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.5.1';
-
-        let generator = null;
-        const MODEL_ID = 'HuggingFaceTB/SmolLM2-360M-Instruct';
-
-        self.onmessage = async (e) => {
-          const { type, messages } = e.data;
-
-          if (type === 'load') {
-            if (generator) {
-              self.postMessage({ type: 'ready' });
-              return;
-            }
-            try {
-              const device = (typeof navigator !== 'undefined' && navigator.gpu) ? 'webgpu' : 'wasm';
-              generator = await pipeline('text-generation', MODEL_ID, {
-                dtype: 'q4',
-                device,
-                progress_callback: (p) => {
-                  if (p && p.status === 'progress' && typeof p.progress === 'number') {
-                    self.postMessage({ type: 'progress', progress: Math.round(p.progress) });
-                  }
-                }
-              });
-              self.postMessage({ type: 'ready', device });
-            } catch (err) {
-              self.postMessage({ type: 'error', error: err.message || 'Model failed to load.' });
-            }
-          }
-
-          if (type === 'generate') {
-            try {
-              if (!generator) {
-                throw new Error('Model not loaded yet.');
-              }
-              const streamer = new TextStreamer(generator.tokenizer, {
-                skip_prompt: true,
-                skip_special_tokens: true,
-                callback_function: (tokenText) => {
-                  self.postMessage({ type: 'token', token: tokenText });
-                }
-              });
-
-              await generator(messages, {
-                max_new_tokens: 320,
-                temperature: 0.45,
-                do_sample: true,
-                repetition_penalty: 1.12,
-                streamer
-              });
-
-              self.postMessage({ type: 'done' });
-            } catch (err) {
-              self.postMessage({ type: 'error', error: err.message || 'Generation failed.' });
-            }
-          }
-        };
-      `;
-
-      const blob = new Blob([workerCode], { type: "application/javascript" });
-      localWorker = new Worker(URL.createObjectURL(blob), { type: "module" });
-
-      localWorker.onmessage = (e) => {
-        const msg = e.data;
-        if (msg.type === "progress") {
-          updateLocalStatus(`DOWNLOADING: ${msg.progress}%`, "loading");
-        } else if (msg.type === "ready") {
-          localModelReady = true;
-          localModelLoading = false;
-          updateLocalStatus(`READY (${(msg.device || "LOCAL").toUpperCase()})`, "ready");
-          if (window._pendingLocalMessages) {
-            const pending = window._pendingLocalMessages;
-            window._pendingLocalMessages = null;
-            localWorker.postMessage({ type: "generate", messages: pending });
-          }
-        } else if (msg.type === "token") {
-          activeLocalRawText += msg.token;
-          if (activeLocalBubble) {
-            activeLocalBubble.innerHTML = `<div class="bg-white/10 p-3 rounded-xl leading-relaxed"><span class="font-bold text-amber-300">Local AI Pro:</span> ${formatMarkdown(activeLocalRawText)}</div>`;
-            const box = document.getElementById("localAiMessages");
-            if (box) box.scrollTop = box.scrollHeight;
-          }
-        } else if (msg.type === "done") {
-          const finalReply = activeLocalRawText.trim();
-          if (finalReply && window._lastLocalUserPrompt) {
-            localChatHistory.push({ role: "user", content: window._lastLocalUserPrompt });
-            localChatHistory.push({ role: "assistant", content: finalReply });
-          }
-          activeLocalBubble = null;
-          activeLocalRawText = "";
-        } else if (msg.type === "error") {
-          localModelLoading = false;
-          updateLocalStatus("STATUS: ERROR", "error");
-          if (activeLocalBubble) {
-            activeLocalBubble.innerHTML = `<div class="bg-white/10 p-3 rounded-xl leading-relaxed"><span class="font-bold text-rose-300">Local AI:</span> ${escapeHtml(msg.error)}</div>`;
-          }
-        }
-      };
-
-      return localWorker;
-    }
-
-    function initLocalAiModel() {
-      const worker = createLocalAiWorker();
-      if (localModelReady || localModelLoading) return;
-      localModelLoading = true;
-      updateLocalStatus("STARTING WORKER...", "loading");
-      appendLocalAiMessage(
-        "System",
-        "<span class='italic text-teal-200'>Loading SmolLM2-360M in a background thread...</span>",
-        false
-      );
-      worker.postMessage({ type: "load" });
-    }
-
-    function appendLocalAiMessage(sender, html, isUser) {
-      const box = document.getElementById("localAiMessages");
-      if (!box) return null;
-      const d = document.createElement("div");
-      d.className = isUser ? "text-right" : "text-left text-teal-100";
-      d.innerHTML = isUser
-        ? `<span class="inline-block bg-teal-600 text-white px-3 py-1.5 rounded-xl text-left max-w-[85%]"><strong>You:</strong> ${escapeHtml(html)}</span>`
-        : `<div class="bg-white/10 p-3 rounded-xl leading-relaxed"><span class="font-bold text-amber-300">${sender}:</span> ${html}</div>`;
-      box.appendChild(d);
-      box.scrollTop = box.scrollHeight;
-      return d;
-    }
-
-    function handleLocalAiSubmit(e) {
-      e.preventDefault();
-      const input = document.getElementById("localAiInput");
-      const query = input.value.trim();
-      if (!query) return;
-      input.value = "";
-
-      appendLocalAiMessage("You", query, true);
-      activeLocalRawText = "";
-      window._lastLocalUserPrompt = query;
-      activeLocalBubble = appendLocalAiMessage(
-        "Local AI Pro",
-        "<span class='italic text-teal-200'>Thinking in background...</span>",
-        false
-      );
-
-      const tutorSystemPrompt =
-        "You are a multi-talented SSC 2028 study tutor specializing in Science, Math, and general knowledge. " +
-        "Answer every sub-question clearly in numbered steps, show formulas and reasoning, and write clean symbols without raw LaTeX backslashes.";
-
-      const messages = [
-        { role: "system", content: tutorSystemPrompt },
-        ...localChatHistory.slice(-4),
-        { role: "user", content: query }
-      ];
-
-      const worker = createLocalAiWorker();
-      if (!localModelReady) {
-        window._pendingLocalMessages = messages;
-        if (!localModelLoading) {
-          localModelLoading = true;
-          updateLocalStatus("LOADING MODEL...", "loading");
-          worker.postMessage({ type: "load" });
-        }
-      } else {
-        worker.postMessage({ type: "generate", messages });
-      }
-    }
-
-    // =========================================================================
-    // 5. CLEAN MARKDOWN & LATEX FORMATTER
+    // 4. CLEAN MARKDOWN & LATEX FORMATTER
     // =========================================================================
     function cleanAiText(rawText) {
       if (!rawText) return "";
@@ -1007,7 +768,7 @@
     }
 
     // =========================================================================
-    // 6. GEMINI AI & PORTAL LOGIC
+    // 5. GEMINI AI & PORTAL LOGIC
     // =========================================================================
     let geminiAttachedFile = null, geminiAttachedBase64 = null, geminiAttachedMime = "", geminiExtractedText = "", geminiChatHistory = [];
     let isPortalPublic = false;
@@ -1050,15 +811,6 @@
     function openAiChatHubModal() { document.getElementById("aiChatHubModal").classList.remove("hidden"); }
     function closeAiChatHubModal() { document.getElementById("aiChatHubModal").classList.add("hidden"); }
 
-    function switchAiHubTab(tab) {
-      document.querySelectorAll(".ai-hub-tab").forEach(b => {
-        b.className = "ai-hub-tab bg-white/10 hover:bg-white/20 text-slate-300 px-3.5 py-2 rounded-xl text-xs font-extrabold transition shrink-0 whitespace-nowrap";
-      });
-      document.querySelectorAll(".ai-hub-panel").forEach(p => p.classList.add("hidden"));
-      document.getElementById("hub-tab-" + tab).className = "ai-hub-tab bg-gradient-to-r from-indigo-600 to-blue-600 text-white px-3.5 py-2 rounded-xl text-xs font-extrabold shadow-md transition shrink-0 whitespace-nowrap";
-      document.getElementById("ai-panel-" + tab).classList.remove("hidden");
-    }
-
     function openAiKeyModal() {
       document.getElementById("aiApiKeyInput").value = localStorage.getItem("sr_gemini_api_key") || "";
       document.getElementById("aiKeyModal").classList.remove("hidden");
@@ -1099,40 +851,50 @@
     async function callGeminiApi(userPrompt, includeAttachment = false) {
       const apiKey = getGeminiApiKey();
       if (!apiKey) { openAiKeyModal(); throw new Error("Please set your Gemini API key."); }
-      const systemInstruction = "You are an SSC 2028 study tutor. Provide clear, helpful answers.";
+      const systemInstruction =
+        "You are a fast, helpful AI tutor and assistant. Answer every question clearly, accurately, and concisely. Keep responses well-structured with short bullet points unless the user asks for full detail.";
       const userParts = [{ text: userPrompt }];
       if (includeAttachment && geminiAttachedFile) {
         if (geminiAttachedBase64 && (geminiAttachedMime.startsWith("image/") || geminiAttachedMime === "application/pdf")) {
           userParts.push({ inline_data: { mime_type: geminiAttachedMime, data: geminiAttachedBase64 } });
         } else if (geminiExtractedText) {
-          userParts[0].text += `\n\n--- File ---\n${geminiExtractedText.slice(0, 20000)}`;
+          userParts[0].text += `\n\n--- File ---\n${geminiExtractedText.slice(0, 12000)}`;
         }
       }
-      const contents = [...geminiChatHistory.slice(-6), { role: "user", parts: userParts }];
+      const contents = [...geminiChatHistory.slice(-4), { role: "user", parts: userParts }];
 
-      for (const modelName of GEMINI_FALLBACK_MODELS) {
+      let lastError = "Gemini API request failed.";
+      for (const modelName of GEMINI_MODELS) {
         try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 15000);
           const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
+            signal: controller.signal,
             body: JSON.stringify({
               system_instruction: { parts: [{ text: systemInstruction }] },
               contents,
               generationConfig: {
-                temperature: 0.6,
-                maxOutputTokens: 2048
+                temperature: 0.4
               }
             })
           });
+          clearTimeout(timer);
           const data = await res.json();
-          if (!res.ok) continue;
+          if (!res.ok) {
+            lastError = data?.error?.message || lastError;
+            continue;
+          }
           const replyText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
           geminiChatHistory.push({ role: "user", parts: [{ text: userPrompt }] });
           geminiChatHistory.push({ role: "model", parts: [{ text: replyText }] });
           return replyText;
-        } catch (e) {}
+        } catch (e) {
+          lastError = e?.name === "AbortError" ? "Request timed out." : (e?.message || lastError);
+        }
       }
-      throw new Error("Gemini API request failed. Please check your connection or key.");
+      throw new Error(lastError);
     }
 
     async function generateGeminiDiagramFromInput() {
@@ -1142,7 +904,7 @@
       appendGeminiMessage("You", `🎨 Draw Diagram: ${promptText}`, true);
       const loading = appendGeminiMessage("Gemini Visual", `<span class="italic text-fuchsia-200">Drawing...</span>`, false);
       try {
-        const svgPrompt = `Create an SVG diagram (width="460" height="260" viewBox="0 0 460 260") on white background for: "${promptText}". Return ONLY valid <svg>...</svg> code.`;
+        const svgPrompt = `Create a simple SVG diagram (width="460" height="260" viewBox="0 0 460 260") on white background for: "${promptText}". Return ONLY valid <svg>...</svg> code.`;
         const reply = await callGeminiApi(svgPrompt, false);
         const svgMatch = reply.match(/<svg[\s\S]*?<\/svg>/i);
         if (svgMatch) loading.innerHTML = `<div class="bg-white p-2 rounded-xl overflow-x-auto">${svgMatch[0]}</div>`;
@@ -1160,7 +922,7 @@
       if (!geminiAttachedFile) return;
       appendGeminiMessage("You", `Solve file: ${geminiAttachedFile.name}`, true);
       const l = appendGeminiMessage("Gemini AI", "Solving...", false);
-      try { const r = await callGeminiApi(`Solve questions in ${geminiAttachedFile.name}.`, true); l.innerHTML = formatMarkdown(r); }
+      try { const r = await callGeminiApi(`Solve questions in ${geminiAttachedFile.name} concisely.`, true); l.innerHTML = formatMarkdown(r); }
       catch (err) { l.innerHTML = `Error: ${escapeHtml(err.message)}`; }
     }
     async function askGeminiQuick(txt) {
@@ -1517,4 +1279,3 @@
   </script>
 </body>
 </html>
-
