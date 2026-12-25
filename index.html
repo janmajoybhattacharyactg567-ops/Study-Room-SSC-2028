@@ -28,29 +28,21 @@
 </head>
 <body class="bg-gradient-to-br from-slate-50 via-indigo-50/40 to-sky-50/50 text-slate-800 min-h-screen flex flex-col selection:bg-indigo-600 selection:text-white">
 
-  <!-- Permanent Ban Lockout Screen -->
   <div id="permanentBanOverlay" class="hidden fixed inset-0 bg-slate-950 z-50 flex items-center justify-center p-6 text-center">
     <div class="max-w-md bg-slate-900 border-2 border-rose-500/60 rounded-3xl p-8 shadow-2xl text-white">
-      <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-600/20 border border-rose-500 text-rose-400 flex items-center justify-center text-3xl mb-4">
-        🚫
-      </div>
+      <div class="w-16 h-16 mx-auto rounded-2xl bg-rose-600/20 border border-rose-500 text-rose-400 flex items-center justify-center text-3xl mb-4">🚫</div>
       <h2 class="font-extrabold text-xl text-rose-400">Permanent Access Revoked</h2>
-      <p class="text-xs text-slate-300 mt-2 leading-relaxed">
-        This device, phone number, or account has been permanently banned and removed by an Administrator. Re-registration is permanently blocked.
-      </p>
+      <p class="text-xs text-slate-300 mt-2 leading-relaxed">This device, phone number, or account has been permanently banned and removed by an Administrator.</p>
       <div id="banRefCode" class="mt-4 text-[10px] font-mono text-slate-500 bg-black/40 py-2 px-3 rounded-xl"></div>
     </div>
   </div>
 
-  <!-- Full-Screen Image Viewer Modal -->
   <div id="imageViewerModal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="closeImageViewer()">
     <div class="max-w-4xl w-full bg-slate-900 border border-white/15 rounded-3xl p-4 shadow-2xl flex flex-col gap-3" onclick="event.stopPropagation()">
       <div class="flex items-center justify-between gap-2">
         <h3 id="imageViewerTitle" class="text-sm font-bold text-white truncate">Image Preview</h3>
         <div class="flex items-center gap-2 shrink-0">
-          <a id="imageViewerDownloadBtn" href="#" download="study-image.png" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold px-3.5 py-1.5 rounded-xl transition">
-            ⬇ Download Image
-          </a>
+          <a id="imageViewerDownloadBtn" href="#" download="study-image.png" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold px-3.5 py-1.5 rounded-xl transition">⬇ Download Image</a>
           <button type="button" onclick="closeImageViewer()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs">✕</button>
         </div>
       </div>
@@ -60,24 +52,16 @@
     </div>
   </div>
 
-  <!-- Top Navigation -->
   <header class="bg-white/85 backdrop-blur-lg border-b border-indigo-100/80 sticky top-0 z-30 shadow-sm">
     <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-blue-600 to-violet-600 text-white font-extrabold flex items-center justify-center shadow-md text-sm">
-          SR
-        </div>
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 via-blue-600 to-violet-600 text-white font-extrabold flex items-center justify-center shadow-md text-sm">SR</div>
         <div class="flex items-center gap-2 flex-wrap">
-          <h1 class="font-extrabold text-lg leading-tight bg-gradient-to-r from-slate-900 via-indigo-950 to-indigo-800 bg-clip-text text-transparent">
-            Study Room SSC 2028
-          </h1>
-          <span id="headerPrivacyPill" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">
-            PRIVATE
-          </span>
+          <h1 class="font-extrabold text-lg leading-tight bg-gradient-to-r from-slate-900 via-indigo-950 to-indigo-800 bg-clip-text text-transparent">Study Room SSC 2028</h1>
+          <span id="headerPrivacyPill" class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">PRIVATE</span>
         </div>
       </div>
 
-      <!-- User Status & Actions -->
       <div class="flex items-center gap-2 flex-wrap">
         <div id="userBadge" class="hidden items-center gap-2 bg-indigo-50 border border-indigo-200 px-3 py-1.5 rounded-xl text-xs font-semibold text-indigo-950">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
@@ -86,81 +70,47 @@
           <span id="bannedTag" class="hidden bg-rose-600 text-white font-extrabold px-2 py-0.5 rounded-md text-[10px]">BANNED (READ-ONLY)</span>
         </div>
 
-        <button id="adminPanelBtn" onclick="openAdminModal()" class="hidden bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-md transition active:scale-95 relative">
-          Admin Panel
-        </button>
-
-        <button id="authOpenBtn" onclick="openAuthModal('login')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-md transition active:scale-95">
-          Login / Register
-        </button>
-
-        <button id="logoutBtn" onclick="handleLogout()" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-2 rounded-xl transition active:scale-95">
-          Logout
-        </button>
-
+        <button id="adminPanelBtn" onclick="openAdminModal()" class="hidden bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-md transition active:scale-95 relative">Admin Panel</button>
+        <button id="authOpenBtn" onclick="openAuthModal('login')" class="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-md transition active:scale-95">Login / Register</button>
+        <button id="logoutBtn" onclick="handleLogout()" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold px-3 py-2 rounded-xl transition active:scale-95">Logout</button>
         <button id="activityLogHeaderBtn" onclick="openActivityLogModal()" class="hidden bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-md transition active:scale-95 relative">
           📋 Activity Log
           <span id="logAlertDot" class="hidden absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-rose-500 ring-2 ring-white"></span>
         </button>
-
         <button id="aiChatHubHeaderBtn" onclick="openAiChatHubModal()" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-md transition active:scale-95 flex items-center gap-1.5">
           <span>🤖 AI Chat Box</span>
         </button>
-
-        <button id="addResHeaderBtn" onclick="openResourceModal()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-md transition active:scale-95">
-          + Add Resource
-        </button>
+        <button id="addResHeaderBtn" onclick="openResourceModal()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-md transition active:scale-95">+ Add Resource</button>
       </div>
     </div>
   </header>
 
-  <!-- Soft-Banned Warning Banner -->
   <div id="softBanBanner" class="hidden bg-rose-600 text-white text-xs font-bold text-center py-2 px-4 shadow-md">
     ⚠️ Your account is restricted (Banned) by an Admin. You can view resources, but cannot chat, comment, or upload.
   </div>
 
-  <!-- Main Content -->
   <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1">
-
-    <!-- Locked Private Screen -->
     <div id="privateLockScreen" class="hidden max-w-md mx-auto my-8 bg-white border border-indigo-100 rounded-3xl p-7 shadow-xl text-center">
-      <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-lg mb-4 text-xl font-extrabold">
-        🔒
-      </div>
-      <span class="inline-block bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2">
-        Members Only Portal
-      </span>
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-lg mb-4 text-xl font-extrabold">🔒</div>
+      <span class="inline-block bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2">Members Only Portal</span>
       <h2 class="font-extrabold text-xl text-slate-900">Study Room SSC 2028 is Private</h2>
-      <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-        All class notes, PDFs, videos, chat, and study links are protected for registered SSC 2028 members. Please log in or register.
-      </p>
+      <p class="text-xs text-slate-600 mt-2 leading-relaxed">All class notes, PDFs, videos, chat, and study links are protected for registered SSC 2028 members. Please log in or register.</p>
       <div class="mt-6 flex flex-col sm:flex-row gap-2.5">
-        <button onclick="openAuthModal('login')" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl text-xs font-bold shadow-md transition">
-          Member Login
-        </button>
-        <button onclick="openAuthModal('register')" class="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-3 rounded-xl text-xs font-bold shadow-md transition">
-          Register Account
-        </button>
+        <button onclick="openAuthModal('login')" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl text-xs font-bold shadow-md transition">Member Login</button>
+        <button onclick="openAuthModal('register')" class="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-3 rounded-xl text-xs font-bold shadow-md transition">Register Account</button>
       </div>
     </div>
 
-    <!-- Unlocked Portal Content -->
     <div id="portalContent">
-      <!-- WhatsApp Community Banner -->
       <div class="relative overflow-hidden bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 rounded-2xl p-5 mb-7 text-white shadow-xl">
         <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span class="inline-block bg-white/20 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full mb-2">
-              Official Batch Community
-            </span>
+            <span class="inline-block bg-white/20 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full mb-2">Official Batch Community</span>
             <h2 class="font-extrabold text-base sm:text-lg tracking-tight">SSC 2028 Study Discussion Group</h2>
-            <p class="text-xs text-emerald-50/90 mt-0.5 max-w-md">
-              Join classmates for instant class notes, exam routines, and daily Q&amp;A.
-            </p>
+            <p class="text-xs text-emerald-50/90 mt-0.5 max-w-md">Join classmates for instant class notes, exam routines, and daily Q&amp;A.</p>
           </div>
           <div class="flex flex-col items-stretch sm:items-end gap-2 shrink-0">
-            <a href="https://chat.whatsapp.com/IVS5nwQpGIiGOSqYg63vKR" target="_blank" rel="noopener"
-               class="inline-flex items-center justify-center gap-2 bg-white text-emerald-800 hover:bg-emerald-50 text-xs font-extrabold px-5 py-2.5 rounded-xl shadow-lg transition active:scale-95">
+            <a href="https://chat.whatsapp.com/IVS5nwQpGIiGOSqYg63vKR" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 bg-white text-emerald-800 hover:bg-emerald-50 text-xs font-extrabold px-5 py-2.5 rounded-xl shadow-lg transition active:scale-95">
               <span>Join WhatsApp Group</span>
               <span>↗</span>
             </a>
@@ -168,41 +118,25 @@
         </div>
       </div>
 
-      <!-- Search & Category Filter Bar -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
         <div class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-          <button onclick="setTab('all')" id="tab-all" class="tab-btn bg-gradient-to-r from-indigo-600 to-blue-600 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-md transition shrink-0">
-            All Materials
-          </button>
-          <button onclick="setTab('Documents')" id="tab-Documents" class="tab-btn bg-white hover:bg-indigo-50 border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition shrink-0">
-            Documents
-          </button>
-          <button onclick="setTab('Images')" id="tab-Images" class="tab-btn bg-white hover:bg-purple-50 border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition shrink-0">
-            Images
-          </button>
-          <button onclick="setTab('Videos')" id="tab-Videos" class="tab-btn bg-white hover:bg-rose-50 border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition shrink-0">
-            Videos
-          </button>
-          <button onclick="setTab('Links')" id="tab-Links" class="tab-btn bg-white hover:bg-amber-50 border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition shrink-0">
-            Links
-          </button>
+          <button onclick="setTab('all')" id="tab-all" class="tab-btn bg-gradient-to-r from-indigo-600 to-blue-600 text-white px-4 py-2 rounded-xl text-xs font-bold shadow-md transition shrink-0">All Materials</button>
+          <button onclick="setTab('Documents')" id="tab-Documents" class="tab-btn bg-white hover:bg-indigo-50 border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition shrink-0">Documents</button>
+          <button onclick="setTab('Images')" id="tab-Images" class="tab-btn bg-white hover:bg-purple-50 border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition shrink-0">Images</button>
+          <button onclick="setTab('Videos')" id="tab-Videos" class="tab-btn bg-white hover:bg-rose-50 border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition shrink-0">Videos</button>
+          <button onclick="setTab('Links')" id="tab-Links" class="tab-btn bg-white hover:bg-amber-50 border border-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold shadow-sm transition shrink-0">Links</button>
         </div>
 
         <div class="relative w-full sm:w-64">
-          <input id="searchInput" type="text" oninput="renderResources()" placeholder="Search notes, chapters..."
-                 class="w-full bg-white border border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 rounded-xl pl-3.5 pr-8 py-2 text-xs font-medium text-slate-800 shadow-sm outline-none transition" />
+          <input id="searchInput" type="text" oninput="renderResources()" placeholder="Search notes, chapters..." class="w-full bg-white border border-slate-200 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 rounded-xl pl-3.5 pr-8 py-2 text-xs font-medium text-slate-800 shadow-sm outline-none transition" />
           <span class="absolute right-3 top-2 text-slate-400 text-xs">⌕</span>
         </div>
       </div>
 
-      <!-- Resources Grid -->
       <div id="resourcesList" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-10">
-        <div class="col-span-2 bg-white/80 border border-indigo-100 rounded-2xl p-8 text-center text-sm font-medium text-slate-500 shadow-sm">
-          Loading study materials...
-        </div>
+        <div class="col-span-2 bg-white/80 border border-indigo-100 rounded-2xl p-8 text-center text-sm font-medium text-slate-500 shadow-sm">Loading study materials...</div>
       </div>
 
-      <!-- Dedicated Member Live Chat & Comment Board -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
         <section class="bg-white border-2 border-emerald-200/80 rounded-2xl p-5 shadow-sm flex flex-col">
           <div class="flex items-center justify-between mb-3">
@@ -212,17 +146,12 @@
             </div>
             <span class="text-[10px] font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full">Members Chat</span>
           </div>
-
           <div id="portalChatList" class="space-y-3 h-64 overflow-y-auto mb-3.5 pr-1 text-xs bg-slate-50 border border-slate-200/70 rounded-xl p-3.5">
             <div class="text-slate-400 text-center py-4">Log in as a registered member to join live chat.</div>
           </div>
-
           <form onsubmit="submitPortalChat(event)" class="mt-auto flex gap-2">
-            <input id="portalChatInput" type="text" placeholder="Type a message to chat with classmates..."
-                   class="flex-1 min-w-0 bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-xs outline-none transition" required />
-            <button id="portalChatSubmitBtn" type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition shrink-0 whitespace-nowrap">
-              Send
-            </button>
+            <input id="portalChatInput" type="text" placeholder="Type a message to chat with classmates..." class="flex-1 min-w-0 bg-slate-50 border border-slate-200 focus:bg-white focus:border-emerald-500 rounded-xl px-3.5 py-2.5 text-xs outline-none transition" required />
+            <button id="portalChatSubmitBtn" type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition shrink-0 whitespace-nowrap">Send</button>
           </form>
         </section>
 
@@ -234,25 +163,18 @@
             </div>
             <span class="text-[10px] font-bold bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full">Comments</span>
           </div>
-
           <div id="portalCommentsList" class="space-y-3 h-64 overflow-y-auto mb-3.5 pr-1 text-xs">
             <div class="text-slate-400 text-center py-4">Loading comments...</div>
           </div>
-
           <form onsubmit="submitPortalComment(event)" class="mt-auto flex gap-2">
-            <input id="portalCommentInput" type="text" placeholder="Write a comment for members..."
-                   class="flex-1 min-w-0 bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-xs outline-none transition" required />
-            <button id="portalCommentSubmitBtn" type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition shrink-0 whitespace-nowrap">
-              Comment
-            </button>
+            <input id="portalCommentInput" type="text" placeholder="Write a comment for members..." class="flex-1 min-w-0 bg-slate-50 border border-slate-200 focus:bg-white focus:border-indigo-500 rounded-xl px-3.5 py-2.5 text-xs outline-none transition" required />
+            <button id="portalCommentSubmitBtn" type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-sm transition shrink-0 whitespace-nowrap">Comment</button>
           </form>
         </section>
       </div>
-
     </div>
   </main>
 
-  <!-- Footer -->
   <footer class="border-t border-slate-200/70 bg-white/60 backdrop-blur-sm mt-10">
     <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
       <span class="font-semibold text-slate-700">Study Room SSC 2028</span>
@@ -260,7 +182,6 @@
     </div>
   </footer>
 
-  <!-- AI CHAT BOX MODAL (GEMINI AI ONLY) -->
   <div id="aiChatHubModal" class="hidden fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 flex items-center justify-center p-2 sm:p-6">
     <div class="bg-slate-900 rounded-3xl max-w-4xl w-full p-4 sm:p-6 shadow-2xl border border-indigo-500/40 max-h-[92vh] flex flex-col">
       <div class="flex items-center justify-between pb-3.5 border-b border-white/10 mb-3.5 gap-2">
@@ -276,9 +197,7 @@
           <div class="bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-xl border border-indigo-500/30">
             <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <div>
-                <div class="flex items-center gap-2 flex-wrap">
-                  <h4 class="font-extrabold text-sm text-white">Gemini AI Tutor</h4>
-                </div>
+                <h4 class="font-extrabold text-sm text-white">Gemini AI Tutor</h4>
                 <p class="text-[11px] text-slate-300 mt-0.5">Fast, concise answers for any question</p>
               </div>
               <div class="flex gap-1.5 flex-wrap items-center">
@@ -317,7 +236,6 @@
     </div>
   </div>
 
-  <!-- AI API Key Setup Modal -->
   <div id="aiKeyModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
       <div class="flex items-center justify-between mb-4">
@@ -341,7 +259,6 @@
     </div>
   </div>
 
-  <!-- Dedicated Activity Log Modal -->
   <div id="activityLogModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-3xl w-full p-6 shadow-2xl border border-slate-100 max-h-[85vh] flex flex-col">
       <div class="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
@@ -369,7 +286,6 @@
     </div>
   </div>
 
-  <!-- Add Resource Modal (with Image Upload!) -->
   <div id="resourceModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-5">
@@ -393,19 +309,15 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">Title *</label>
           <input id="resTitle" type="text" placeholder="e.g., Physics Chapter Notes" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" required />
         </div>
-
-        <!-- Upload Image From Device -->
         <div id="resImageUploadBox" class="bg-purple-50/70 border border-purple-200 rounded-xl p-3 space-y-2">
           <label class="block text-xs font-bold text-purple-900">📷 Upload Image from Device (Optional)</label>
-          <input id="resImageFile" type="file" accept="image/*" onchange="handleResourceImagePicked(event)"
-                 class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-purple-600 file:text-white hover:file:bg-purple-700 cursor-pointer" />
+          <input id="resImageFile" type="file" accept="image/*" onchange="handleResourceImagePicked(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-purple-600 file:text-white hover:file:bg-purple-700 cursor-pointer" />
           <div id="resImagePreviewWrap" class="hidden pt-1">
             <img id="resImagePreview" src="" alt="Preview" class="max-h-36 rounded-lg border border-purple-200 object-contain bg-white p-1" />
             <button type="button" onclick="clearResourceImagePicked()" class="mt-1.5 text-[11px] font-bold text-rose-600 hover:underline">✕ Remove image</button>
           </div>
           <p class="text-[10px] text-purple-700">If you upload an image, you don't need to paste a Link URL.</p>
         </div>
-
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Link URL <span id="resUrlReqStar">*</span></label>
           <input id="resUrl" type="url" placeholder="https://..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" required />
@@ -422,7 +334,6 @@
     </div>
   </div>
 
-  <!-- Login / Registration Modal -->
   <div id="authModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
       <div class="flex items-center justify-between mb-5">
@@ -463,7 +374,6 @@
     </div>
   </div>
 
-  <!-- Admin Panel Modal -->
   <div id="adminModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] flex flex-col overflow-hidden">
       <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 shrink-0">
@@ -537,19 +447,12 @@
       let deviceName = "Browser";
       let browserName = "Browser";
 
-      if (/Android/i.test(ua)) {
-        deviceName = `Android (${window.screen.width}x${window.screen.height}px)`;
-      } else if (/iPhone/i.test(ua)) {
-        deviceName = `iPhone (${window.screen.width}x${window.screen.height}px)`;
-      } else if (/iPad/i.test(ua)) {
-        deviceName = "iPad";
-      } else if (/Win/i.test(platform)) {
-        deviceName = "Windows";
-      } else if (/Mac/i.test(platform)) {
-        deviceName = "macOS";
-      } else if (/Linux/i.test(platform)) {
-        deviceName = "Linux";
-      }
+      if (/Android/i.test(ua)) deviceName = `Android (${window.screen.width}x${window.screen.height}px)`;
+      else if (/iPhone/i.test(ua)) deviceName = `iPhone (${window.screen.width}x${window.screen.height}px)`;
+      else if (/iPad/i.test(ua)) deviceName = "iPad";
+      else if (/Win/i.test(platform)) deviceName = "Windows";
+      else if (/Mac/i.test(platform)) deviceName = "macOS";
+      else if (/Linux/i.test(platform)) deviceName = "Linux";
 
       if (/Edg\//i.test(ua)) browserName = "Edge";
       else if (/Chrome\//i.test(ua)) browserName = "Chrome";
@@ -633,14 +536,12 @@
     async function toggleMemberAdminRole(targetId, targetName, makeAdmin) {
       if (!currentUser?.is_admin) return;
       if (!confirm(`Are you sure you want to ${makeAdmin ? "promote" : "demote"} "${targetName}"?`)) return;
-
       const { data, error } = await db.rpc("admin_toggle_admin", {
         p_admin_phone: currentUser.phone,
         p_admin_password: currentUser.pass,
         p_target_user_id: targetId,
         p_make_admin: makeAdmin
       });
-
       if (error || (data && !data.ok)) { alert(data?.error || "Failed"); return; }
       logSystemAction("ADMIN_ROLE", `${makeAdmin ? "Promoted to Admin" : "Demoted from Admin"}: ${targetName}`);
       await refreshAdminDashboard(false);
@@ -649,14 +550,12 @@
     async function toggleMemberSoftBan(targetId, targetName, shouldBan) {
       if (!currentUser?.is_admin) return;
       if (!confirm(`${shouldBan ? "Ban" : "Unban"} "${targetName}"?`)) return;
-
       const { data, error } = await db.rpc("admin_toggle_ban", {
         p_admin_phone: currentUser.phone,
         p_admin_password: currentUser.pass,
         p_target_user_id: targetId,
         p_is_banned: shouldBan
       });
-
       if (error || (data && !data.ok)) { alert(data?.error || "Failed"); return; }
       logSystemAction("MEMBER_BAN", `${shouldBan ? "Banned (Read-Only)" : "Unbanned"} member: ${targetName}`);
       await refreshAdminDashboard(false);
@@ -665,13 +564,11 @@
     async function removeMemberCleanly(targetId, targetName, targetPhone) {
       if (!currentUser?.is_admin) return;
       if (!confirm(`Remove account for "${targetName}"?`)) return;
-
       const { data, error } = await db.rpc("admin_remove_user", {
         p_admin_phone: currentUser.phone,
         p_admin_password: currentUser.pass,
         p_target_user_id: targetId
       });
-
       if (error || (data && !data.ok)) { alert(data?.error || "Failed"); return; }
       logSystemAction("MEMBER_REMOVE", `Removed account: ${targetName} (${targetPhone})`);
       await refreshAdminDashboard(false);
@@ -680,7 +577,6 @@
     async function removeMemberPermanently(targetId, targetName, targetPhone, targetDeviceId) {
       if (!currentUser?.is_admin) return;
       if (!confirm(`Permanently remove and block "${targetName}"?`)) return;
-
       const cleanPhone = String(targetPhone).replace(/\s+/g, "").toLowerCase();
       const cleanName = String(targetName).trim().toLowerCase();
       const knownSessionId = targetDeviceId || CURRENT_SESSION_ID;
@@ -712,15 +608,13 @@
       const actor = currentUser
         ? `${currentUser.name} (${currentUser.phone}) | ${CURRENT_DEVICE_DETAILS} [${CURRENT_SESSION_ID}]`
         : `Guest | ${CURRENT_DEVICE_DETAILS} [${CURRENT_SESSION_ID}]`;
-      const logEntry = {
+      systemActivityLogs.unshift({
         id: Math.random().toString(36).substring(2, 9),
         type: actionType,
         actor: actor,
         action: description,
         time: timestamp
-      };
-
-      systemActivityLogs.unshift(logEntry);
+      });
       if (systemActivityLogs.length > 250) systemActivityLogs.pop();
       localStorage.setItem("sr_option1_expanded_activity_logs", JSON.stringify(systemActivityLogs));
 
@@ -748,9 +642,7 @@
               <span class="inline-block font-extrabold text-indigo-700 uppercase text-[10px] bg-indigo-50 px-2.5 py-0.5 rounded-md mr-1.5">${escapeHtml(log.type)}</span>
               <span class="text-slate-900 font-bold text-xs">${escapeHtml(log.action)}</span>
             </div>
-            <div class="text-[11px] font-mono text-slate-500 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">
-              ${escapeHtml(log.actor)}
-            </div>
+            <div class="text-[11px] font-mono text-slate-500 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">${escapeHtml(log.actor)}</div>
           </div>
           <span class="text-[10px] font-semibold text-slate-500 shrink-0 self-start sm:self-center bg-slate-100 px-2.5 py-1 rounded-lg">${escapeHtml(log.time)}</span>
         </div>
@@ -772,40 +664,27 @@
     function cleanAiText(rawText) {
       if (!rawText) return "";
       let text = String(rawText);
-
-      text = text.replace(/\\\[|\\\]/g, "");
-      text = text.replace(/\\\(|\\\)/g, "");
-
+      text = text.replace(/\\\[|\\\]/g, "").replace(/\\\(|\\\)/g, "");
       for (let i = 0; i < 3; i++) {
         text = text.replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g, "($1)/($2)");
       }
-
       text = text.replace(/\\sqrt\[([^\]]+)\]\{([^{}]+)\}/g, "$1√($2)");
       text = text.replace(/\\sqrt\{([^{}]+)\}/g, "√($1)");
 
       const replacements = [
-        [/\\pm/g, "±"], [/\\mp/g, "∓"],
-        [/\\times/g, "×"], [/\\cdot/g, "·"], [/\\div/g, "÷"],
-        [/\\leq|\\le/g, "≤"], [/\\geq|\\ge/g, "≥"], [/\\neq|\\ne/g, "≠"],
-        [/\\approx/g, "≈"], [/\\infty/g, "∞"], [/\\degree/g, "°"],
-        [/\\rightarrow|\\to/g, "→"], [/\\Rightarrow/g, "⇒"],
-        [/\\pi/g, "π"], [/\\theta/g, "θ"], [/\\alpha/g, "α"], [/\\beta/g, "β"],
-        [/\\gamma/g, "γ"], [/\\Delta/g, "Δ"], [/\\delta/g, "δ"], [/\\lambda/g, "λ"],
-        [/\\mu/g, "μ"], [/\\sigma/g, "σ"], [/\\omega/g, "ω"], [/\\Omega/g, "Ω"],
-        [/\\left|\\right/g, ""], [/\\quad|\\qquad/g, " "],
+        [/\\pm/g, "±"], [/\\mp/g, "∓"], [/\\times/g, "×"], [/\\cdot/g, "·"], [/\\div/g, "÷"],
+        [/\\leq|\\le/g, "≤"], [/\\geq|\\ge/g, "≥"], [/\\neq|\\ne/g, "≠"], [/\\approx/g, "≈"],
+        [/\\infty/g, "∞"], [/\\degree/g, "°"], [/\\rightarrow|\\to/g, "→"], [/\\Rightarrow/g, "⇒"],
+        [/\\pi/g, "π"], [/\\theta/g, "θ"], [/\\alpha/g, "α"], [/\\beta/g, "β"], [/\\gamma/g, "γ"],
+        [/\\Delta/g, "Δ"], [/\\delta/g, "δ"], [/\\lambda/g, "λ"], [/\\mu/g, "μ"], [/\\sigma/g, "σ"],
+        [/\\omega/g, "ω"], [/\\Omega/g, "Ω"], [/\\left|\\right/g, ""], [/\\quad|\\qquad/g, " "],
         [/\\text\{([^{}]+)\}/g, "$1"], [/\\mathrm\{([^{}]+)\}/g, "$1"],
         [/\\mathbf\{([^{}]+)\}/g, "$1"], [/\\vec\{([^{}]+)\}/g, "$1"]
       ];
-      for (const [pattern, sym] of replacements) {
-        text = text.replace(pattern, sym);
-      }
-
-      text = text.replace(/\^\{([^{}]+)\}/g, "^($1)");
-      text = text.replace(/_\{([^{}]+)\}/g, "_($1)");
-
+      for (const [pattern, sym] of replacements) text = text.replace(pattern, sym);
+      text = text.replace(/\^\{([^{}]+)\}/g, "^($1)").replace(/_\{([^{}]+)\}/g, "_($1)");
       text = text.replace(/\$\$/g, "").replace(/\$([^$]+)\$/g, "$1").replace(/\$/g, "");
       text = text.replace(/\\([a-zA-Z]+)/g, "$1");
-
       return text;
     }
 
@@ -817,9 +696,7 @@
     function isImageResource(item) {
       if (!item) return false;
       const url = String(item.url || "").trim();
-      return item.category === "Images"
-        || url.startsWith("data:image/")
-        || /\.(png|jpe?g|gif|webp|bmp|svg)(\?.*)?$/i.test(url);
+      return item.category === "Images" || url.startsWith("data:image/") || /\.(png|jpe?g|gif|webp|bmp|svg)(\?.*)?$/i.test(url);
     }
 
     function safeFilename(title) {
@@ -827,15 +704,12 @@
     }
 
     function openImageViewer(url, title) {
-      const modal = document.getElementById("imageViewerModal");
-      const img = document.getElementById("imageViewerImg");
-      const titleEl = document.getElementById("imageViewerTitle");
+      document.getElementById("imageViewerImg").src = url;
+      document.getElementById("imageViewerTitle").textContent = title || "Image Preview";
       const dlBtn = document.getElementById("imageViewerDownloadBtn");
-      img.src = url;
-      titleEl.textContent = title || "Image Preview";
       dlBtn.href = url;
       dlBtn.download = safeFilename(title);
-      modal.classList.remove("hidden");
+      document.getElementById("imageViewerModal").classList.remove("hidden");
     }
 
     function closeImageViewer() {
@@ -997,9 +871,7 @@
             body: JSON.stringify({
               system_instruction: { parts: [{ text: systemInstruction }] },
               contents,
-              generationConfig: {
-                temperature: 0.4
-              }
+              generationConfig: { temperature: 0.4 }
             })
           });
           clearTimeout(timer);
@@ -1077,11 +949,8 @@
     function saveLogsToDevice() {
       const header = "==================================================\nSTUDY ROOM SSC 2028 - ACTIVITY LOG\nExported: " + new Date().toLocaleString() + "\n==================================================\n\n";
       const textContent = systemActivityLogs.map((l, idx) =>
-        `#${idx + 1} [${l.time}] — TYPE: ${l.type}\n` +
-        `   User / Session : ${l.actor}\n` +
-        `   Action         : ${l.action}`
+        `#${idx + 1} [${l.time}] — TYPE: ${l.type}\n   User / Session : ${l.actor}\n   Action         : ${l.action}`
       ).join("\n\n--------------------------------------------------\n\n");
-
       const a = document.createElement("a");
       a.href = URL.createObjectURL(new Blob([header + textContent], { type: "text/plain;charset=utf-8" }));
       a.download = "study_room_activity_logs.txt";
@@ -1157,7 +1026,6 @@
       const pass = document.getElementById("regPass").value;
 
       if (!await verifyNotPermanentlyBanned(p, nameVal)) return;
-
       const { data } = await db.rpc("register_user", { p_name: nameVal, p_phone: p, p_password: pass });
       if (!data || !data.ok) { alert(data?.error || "Registration failed."); return; }
 
@@ -1174,7 +1042,6 @@
       const pass = document.getElementById("loginPass").value;
 
       if (!await verifyNotPermanentlyBanned(p, "")) return;
-
       const { data } = await db.rpc("login_user", { p_phone: p, p_password: pass });
       if (!data || !data.ok) { alert(data?.error || "Login failed."); return; }
 
@@ -1255,23 +1122,14 @@
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 mt-2">
             <div class="flex items-center gap-2 flex-wrap">
               ${isImg && item.url ? `
-                <button type="button" onclick="openImageViewer('${safeUrl}', '${safeTitleJs}')"
-                        class="bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-[11px] font-bold px-3 py-1.5 rounded-xl transition">
-                  👁 View Image
-                </button>
-                <a href="${safeUrl}" download="${dlName}"
-                   class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold px-3 py-1.5 rounded-xl transition">
-                  ⬇ Download
-                </a>
+                <button type="button" onclick="openImageViewer('${safeUrl}', '${safeTitleJs}')" class="bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-[11px] font-bold px-3 py-1.5 rounded-xl transition">👁 View Image</button>
+                <a href="${safeUrl}" download="${dlName}" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold px-3 py-1.5 rounded-xl transition">⬇ Download</a>
               ` : `
                 <a href="${safeUrl}" target="_blank" rel="noopener" class="text-xs font-bold text-indigo-600 underline">Open Link ↗</a>
               `}
             </div>
             ${currentUser?.is_admin ? `
-              <button type="button" onclick="deleteApprovedResource('${safeId}', '${safeTitleJs}')"
-                      class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold px-3 py-1.5 rounded-xl transition active:scale-95">
-                🗑️ Delete Content
-              </button>
+              <button type="button" onclick="deleteApprovedResource('${safeId}', '${safeTitleJs}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold px-3 py-1.5 rounded-xl transition active:scale-95">🗑️ Delete Content</button>
             ` : ""}
           </div>
         </div>`;
@@ -1285,38 +1143,32 @@
       }
       if (!confirm(`Permanently delete "${resourceTitle}" from the website?`)) return;
 
-      const targetItem = allResources.find((r) => String(r.id) === String(resourceId));
-      const cleanTitle = targetItem?.title || resourceTitle || "";
-      const cleanUrl = targetItem?.url || "";
+      const item = allResources.find(r => String(r.id) === String(resourceId));
+      const title = item?.title || resourceTitle || "";
+      const url = item?.url || "";
 
       try {
-        const rpcRes = await db.rpc("delete_batch_resource_safe", {
+        const res = await db.rpc("delete_batch_resource_safe", {
           p_id: String(resourceId || ""),
-          p_title: cleanTitle || null,
-          p_url: cleanUrl || null
+          p_title: title || null,
+          p_url: url || null
         });
 
-        if (rpcRes.error) {
-          alert("Failed to delete resource: " + rpcRes.error.message);
+        if (res.error) {
+          alert("Failed to delete resource: " + res.error.message);
           return;
         }
 
-        const deletedCount = Number(rpcRes.data ?? 0);
+        const deletedCount = Number(res.data ?? 0);
         if (deletedCount <= 0) {
           alert("No matching content row was deleted in batch_resources.");
           await loadResources();
           return;
         }
 
-        allResources = allResources.filter((r) => {
-          if (String(r.id) === String(resourceId)) return false;
-          if (cleanUrl && r.url === cleanUrl) return false;
-          if (cleanTitle && r.title === cleanTitle) return false;
-          return true;
-        });
-
+        allResources = allResources.filter(r => String(r.id) !== String(resourceId));
         renderResources();
-        logSystemAction("RESOURCE_DELETE", `Deleted ${deletedCount} row(s) for: "${cleanTitle}"`);
+        logSystemAction("RESOURCE_DELETE", `Deleted ${deletedCount} row(s) for: "${title}"`);
         alert("Content deleted successfully!");
         await loadResources();
       } catch (err) {
@@ -1457,22 +1309,13 @@
 
           ${!isSelf ? `
           <div class="flex flex-wrap gap-2 pt-1 border-t border-slate-100">
-            <button type="button" onclick="toggleMemberAdminRole('${escapeHtml(u.id)}', '${safeName}', ${!u.is_admin})" class="${u.is_admin ? 'bg-slate-200 text-slate-800' : 'bg-amber-500 text-white'} text-xs font-extrabold px-3 py-2 rounded-xl">
-              ${u.is_admin ? '⬇️ Remove Admin' : '👑 Make Admin'}
-            </button>
-            <button type="button" onclick="toggleMemberSoftBan('${escapeHtml(u.id)}', '${safeName}', ${!isBanned})" class="${isBanned ? 'bg-emerald-600 text-white' : 'bg-orange-600 text-white'} text-xs font-extrabold px-3 py-2 rounded-xl">
-              ${isBanned ? '✅ Unban' : '⏸️ Ban'}
-            </button>
-            <button type="button" onclick="removeMemberCleanly('${escapeHtml(u.id)}', '${safeName}', '${escapeHtml(u.phone)}')" class="bg-slate-700 text-white text-xs font-extrabold px-3 py-2 rounded-xl">
-              🗑️ Remove
-            </button>
-            <button type="button" onclick="removeMemberPermanently('${escapeHtml(u.id)}', '${safeName}', '${escapeHtml(u.phone)}', '${safeDevId}')" class="bg-rose-600 text-white text-xs font-extrabold px-3 py-2 rounded-xl">
-              🚫 Remove Permanently
-            </button>
+            <button type="button" onclick="toggleMemberAdminRole('${escapeHtml(u.id)}', '${safeName}', ${!u.is_admin})" class="${u.is_admin ? 'bg-slate-200 text-slate-800' : 'bg-amber-500 text-white'} text-xs font-extrabold px-3 py-2 rounded-xl">${u.is_admin ? '⬇️ Remove Admin' : '👑 Make Admin'}</button>
+            <button type="button" onclick="toggleMemberSoftBan('${escapeHtml(u.id)}', '${safeName}', ${!isBanned})" class="${isBanned ? 'bg-emerald-600 text-white' : 'bg-orange-600 text-white'} text-xs font-extrabold px-3 py-2 rounded-xl">${isBanned ? '✅ Unban' : '⏸️ Ban'}</button>
+            <button type="button" onclick="removeMemberCleanly('${escapeHtml(u.id)}', '${safeName}', '${escapeHtml(u.phone)}')" class="bg-slate-700 text-white text-xs font-extrabold px-3 py-2 rounded-xl">🗑️ Remove</button>
+            <button type="button" onclick="removeMemberPermanently('${escapeHtml(u.id)}', '${safeName}', '${escapeHtml(u.phone)}', '${safeDevId}')" class="bg-rose-600 text-white text-xs font-extrabold px-3 py-2 rounded-xl">🚫 Remove Permanently</button>
           </div>
           ` : ""}
-        </div>
-        `;
+        </div>`;
       }).join("");
     }
 
