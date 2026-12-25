@@ -528,6 +528,10 @@
     let allResources = [];
     let pendingResourceImageDataUrl = "";
 
+    function isValidUuid(val) {
+      return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(val || "").trim());
+    }
+
     // =========================================================================
     // 1. BROWSER SESSION ID
     // =========================================================================
@@ -776,26 +780,22 @@
     }
 
     // =========================================================================
-    // 4. CLEAN MARKDOWN & LATEX FORMATTER (FIXED)
+    // 4. CLEAN MARKDOWN & LATEX FORMATTER
     // =========================================================================
     function cleanAiText(rawText) {
       if (!rawText) return "";
       let text = String(rawText);
 
-      // Remove LaTeX block/inline delimiters
       text = text.replace(/\\\[|\\\]/g, "");
       text = text.replace(/\\\(|\\\)/g, "");
 
-      // Convert fractions (nested-friendly pass)
       for (let i = 0; i < 3; i++) {
         text = text.replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g, "($1)/($2)");
       }
 
-      // Square roots & nth roots
       text = text.replace(/\\sqrt\[([^\]]+)\]\{([^{}]+)\}/g, "$1√($2)");
       text = text.replace(/\\sqrt\{([^{}]+)\}/g, "√($1)");
 
-      // Common math commands & Greek symbols
       const replacements = [
         [/\\pm/g, "±"], [/\\mp/g, "∓"],
         [/\\times/g, "×"], [/\\cdot/g, "·"], [/\\div/g, "÷"],
@@ -813,11 +813,9 @@
         text = text.replace(pattern, sym);
       }
 
-      // Clean superscripts & subscripts like x^{2} or v_{0}
       text = text.replace(/\^\{([^{}]+)\}/g, "^($1)");
       text = text.replace(/_\{([^{}]+)\}/g, "_($1)");
 
-      // Remove remaining dollar signs & stray backslashes before letters
       text = text.replace(/\$\$/g, "").replace(/\$([^$]+)\$/g, "$1").replace(/\$/g, "");
       text = text.replace(/\\([a-zA-Z]+)/g, "$1");
 
@@ -1299,24 +1297,45 @@
       }).join("");
     }
 
-    // FIXED: Direct DELETE on public.batch_resources (no broken RPC dependency)
+    // FIXED: Handles both UUID IDs and numeric/non-UUID IDs like "3" or "5"
     async function deleteApprovedResource(resourceId, resourceTitle) {
       if (!currentUser?.is_admin) { alert("Only administrators can delete published content."); return; }
       if (!confirm(`Permanently delete "${resourceTitle}" from the website?`)) return;
 
+      const targetItem = allResources.find(r => String(r.id) === String(resourceId));
+
       try {
-        const { error } = await db
-          .from("batch_resources")
-          .delete()
-          .eq("id", resourceId);
+        let error = null;
+
+        if (isValidUuid(resourceId)) {
+          const res = await db.from("batch_resources").delete().eq("id", resourceId);
+          error = res.error;
+        } else {
+          // Non-UUID ID (such as "3" or "5"): match by title & url if available
+          let query = db.from("batch_resources").delete();
+          if (targetItem?.title && targetItem?.url) {
+            query = query.eq("title", targetItem.title).eq("url", targetItem.url);
+          } else if (resourceTitle) {
+            query = query.eq("title", resourceTitle);
+          } else {
+            query = query.eq("id", resourceId);
+          }
+          const res = await query;
+          error = res.error;
+        }
 
         if (error) {
-          console.error("Direct delete failed:", error);
+          console.error("Delete failed:", error);
           alert("Failed to delete resource: " + error.message);
           return;
         }
 
-        allResources = allResources.filter(r => String(r.id) !== String(resourceId));
+        allResources = allResources.filter(r => {
+          if (String(r.id) === String(resourceId)) return false;
+          if (targetItem && r.title === targetItem.title && r.url === targetItem.url) return false;
+          return true;
+        });
+
         renderResources();
         logSystemAction("RESOURCE_DELETE", `Deleted published resource: "${resourceTitle}"`);
         alert("Content deleted successfully!");
@@ -1381,8 +1400,12 @@
 
     async function rejectSubmission(resId) {
       if (!currentUser?.is_admin) return;
-      const { error } = await db.from("batch_resources").delete().eq("id", resId);
-      if (error) {
+      if (isValidUuid(resId)) {
+        const { error } = await db.from("batch_resources").delete().eq("id", resId);
+        if (error) {
+          await db.rpc("admin_delete_resource", { p_admin_phone: currentUser.phone, p_admin_password: currentUser.pass, p_resource_id: resId });
+        }
+      } else {
         await db.rpc("admin_delete_resource", { p_admin_phone: currentUser.phone, p_admin_password: currentUser.pass, p_resource_id: resId });
       }
       logSystemAction("RESOURCE", `Rejected/Deleted resource ID: ${resId}`);
@@ -1491,4 +1514,3 @@
   </script>
 </body>
 </html>
- 
