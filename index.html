@@ -89,12 +89,18 @@
     ⚠️ Your account is restricted (Banned) by an Admin. You can view resources, but cannot chat, comment, or upload.
   </div>
 
+  <div id="pendingNoticeBanner" class="hidden max-w-5xl w-full mx-auto px-4 pt-4">
+    <div id="pendingNoticeText" class="bg-amber-50 border border-amber-300 text-amber-950 rounded-2xl px-4 py-3 text-xs font-bold shadow-sm">
+      Registered successfully. Pending approval — you cannot log in or access member study materials until permitted.
+    </div>
+  </div>
+
   <main class="max-w-5xl w-full mx-auto px-4 py-6 flex-1">
     <div id="privateLockScreen" class="hidden max-w-md mx-auto my-8 bg-white border border-indigo-100 rounded-3xl p-7 shadow-xl text-center">
       <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center shadow-lg mb-4 text-xl font-extrabold">🔒</div>
       <span class="inline-block bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-extrabold uppercase tracking-wider px-3 py-1 rounded-full mb-2">Members Only Portal</span>
       <h2 class="font-extrabold text-xl text-slate-900">Study Room SSC 2028 is Private</h2>
-      <p class="text-xs text-slate-600 mt-2 leading-relaxed">All class notes, PDFs, videos, chat, and study links are protected for registered SSC 2028 members. Please log in or register.</p>
+      <p class="text-xs text-slate-600 mt-2 leading-relaxed">All class notes, PDFs, videos, audio, chat, and study links are protected for permitted members. New registrations stay pending until permitted.</p>
       <div class="mt-6 flex flex-col sm:flex-row gap-2.5">
         <button onclick="openAuthModal('login')" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white py-3 rounded-xl text-xs font-bold shadow-md transition">Member Login</button>
         <button onclick="openAuthModal('register')" class="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white py-3 rounded-xl text-xs font-bold shadow-md transition">Register Account</button>
@@ -291,7 +297,7 @@
       <div class="flex items-center justify-between mb-5">
         <div>
           <h3 class="font-extrabold text-base text-slate-900">Share a Study Resource</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Add notes, PDFs, images, videos, or helpful links</p>
+          <p class="text-xs text-slate-500 mt-0.5">Upload MP4, MP3, images, or share study links</p>
         </div>
         <button onclick="closeResourceModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold text-xs">✕</button>
       </div>
@@ -299,24 +305,25 @@
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Category *</label>
           <select id="resCategory" onchange="toggleResourceImagePicker()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" required>
-            <option value="Documents">Documents (PDFs, Notes)</option>
+            <option value="Documents">Documents (PDFs, Notes, Audio)</option>
             <option value="Images">Images (Diagrams, Note Photos)</option>
-            <option value="Videos">Videos (YouTube)</option>
+            <option value="Videos">Videos (MP4, YouTube)</option>
             <option value="Links">Links (Websites)</option>
           </select>
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Title *</label>
-          <input id="resTitle" type="text" placeholder="e.g., Physics Chapter Notes" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" required />
+          <input id="resTitle" type="text" placeholder="e.g., Physics Chapter Notes or Lecture MP4/MP3" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" required />
         </div>
         <div id="resImageUploadBox" class="bg-purple-50/70 border border-purple-200 rounded-xl p-3 space-y-2">
-          <label class="block text-xs font-bold text-purple-900">📷 Upload Image from Device (Optional)</label>
-          <input id="resImageFile" type="file" accept="image/*" onchange="handleResourceImagePicked(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-purple-600 file:text-white hover:file:bg-purple-700 cursor-pointer" />
+          <label class="block text-xs font-bold text-purple-900">🎬 Upload MP4, MP3, or Image File</label>
+          <input id="resImageFile" type="file" accept=".mp4,.mp3,video/mp4,audio/mpeg,image/*" onchange="handleResourceImagePicked(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-purple-600 file:text-white hover:file:bg-purple-700 cursor-pointer" />
+          <div id="resMediaSelectedInfo" class="hidden text-[11px] font-bold text-indigo-900 bg-white border border-indigo-200 rounded-lg px-2.5 py-1.5"></div>
           <div id="resImagePreviewWrap" class="hidden pt-1">
             <img id="resImagePreview" src="" alt="Preview" class="max-h-36 rounded-lg border border-purple-200 object-contain bg-white p-1" />
-            <button type="button" onclick="clearResourceImagePicked()" class="mt-1.5 text-[11px] font-bold text-rose-600 hover:underline">✕ Remove image</button>
+            <button type="button" onclick="clearResourceImagePicked()" class="mt-1.5 text-[11px] font-bold text-rose-600 hover:underline">✕ Remove file</button>
           </div>
-          <p class="text-[10px] text-purple-700">If you upload an image, you don't need to paste a Link URL.</p>
+          <p class="text-[10px] text-purple-700">Upload an .mp4, .mp3, or image file—no Link URL required when a file is selected.</p>
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Link URL <span id="resUrlReqStar">*</span></label>
@@ -357,6 +364,9 @@
       </form>
 
       <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3 text-[11px] font-semibold text-amber-950 leading-relaxed">
+          New registrations start as <strong>pending</strong> with no auto-login. You cannot log in or access study materials until permitted.
+        </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Full Name (Username) *</label>
           <input id="regName" type="text" placeholder="Your Full Name" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" required />
@@ -369,7 +379,7 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">Create Password *</label>
           <input id="regPass" type="password" placeholder="Minimum 4 characters" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" required />
         </div>
-        <button id="regSubmitBtn" type="submit" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-3 rounded-xl text-xs font-bold shadow-lg">Create Account</button>
+        <button id="regSubmitBtn" type="submit" class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-3 rounded-xl text-xs font-bold shadow-lg">Create Account (Pending)</button>
       </form>
     </div>
   </div>
@@ -421,6 +431,7 @@
   <script>
     const SUPABASE_URL = "https://grcnhjirkcolqekdoeoj.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_-4SxZGajx_1f2ZNjAvZnew_Jhl6039n";
+    const MEDIA_BUCKET = "study-media";
 
     const DEFAULT_GEMINI_API_KEY = "";
     const GEMINI_MODELS = [
@@ -440,6 +451,7 @@
     let currentTab = "all";
     let allResources = [];
     let pendingResourceImageDataUrl = "";
+    let pendingResourceMediaFile = null;
 
     function getDetailedDeviceInfo() {
       const ua = navigator.userAgent || "";
@@ -699,6 +711,16 @@
       return item.category === "Images" || url.startsWith("data:image/") || /\.(png|jpe?g|gif|webp|bmp|svg)(\?.*)?$/i.test(url);
     }
 
+    function isVideoResource(item) {
+      const url = String(item?.url || "").trim();
+      return /\.(mp4|webm|ogg)(\?.*)?$/i.test(url);
+    }
+
+    function isAudioResource(item) {
+      const url = String(item?.url || "").trim();
+      return /\.(mp3|wav|m4a|aac)(\?.*)?$/i.test(url);
+    }
+
     function safeFilename(title) {
       return String(title || "study-image").replace(/[^a-z0-9-_]+/gi, "_").slice(0, 50) + ".jpg";
     }
@@ -720,9 +742,9 @@
     function toggleResourceImagePicker() {
       const urlInput = document.getElementById("resUrl");
       const star = document.getElementById("resUrlReqStar");
-      if (pendingResourceImageDataUrl) {
+      if (pendingResourceImageDataUrl || pendingResourceMediaFile) {
         urlInput.required = false;
-        star.textContent = "(Optional — image uploaded)";
+        star.textContent = "(Optional — file selected)";
       } else {
         urlInput.required = true;
         star.textContent = "*";
@@ -732,6 +754,34 @@
     function handleResourceImagePicked(e) {
       const file = e.target.files?.[0];
       if (!file) return;
+
+      const name = (file.name || "").toLowerCase();
+      const mime = file.type || "";
+      const infoEl = document.getElementById("resMediaSelectedInfo");
+
+      pendingResourceImageDataUrl = "";
+      pendingResourceMediaFile = null;
+      document.getElementById("resImagePreviewWrap").classList.add("hidden");
+
+      if (mime.startsWith("video/") || name.endsWith(".mp4")) {
+        pendingResourceMediaFile = file;
+        document.getElementById("resCategory").value = "Videos";
+        infoEl.textContent = `🎥 Selected MP4: ${file.name}`;
+        infoEl.classList.remove("hidden");
+        toggleResourceImagePicker();
+        return;
+      }
+
+      if (mime.startsWith("audio/") || name.endsWith(".mp3")) {
+        pendingResourceMediaFile = file;
+        document.getElementById("resCategory").value = "Documents";
+        infoEl.textContent = `🎵 Selected MP3: ${file.name}`;
+        infoEl.classList.remove("hidden");
+        toggleResourceImagePicker();
+        return;
+      }
+
+      infoEl.classList.add("hidden");
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
@@ -760,9 +810,15 @@
 
     function clearResourceImagePicked() {
       pendingResourceImageDataUrl = "";
+      pendingResourceMediaFile = null;
       document.getElementById("resImageFile").value = "";
       document.getElementById("resImagePreview").src = "";
       document.getElementById("resImagePreviewWrap").classList.add("hidden");
+      const infoEl = document.getElementById("resMediaSelectedInfo");
+      if (infoEl) {
+        infoEl.textContent = "";
+        infoEl.classList.add("hidden");
+      }
       toggleResourceImagePicker();
     }
 
@@ -963,6 +1019,14 @@
     }
     function closeActivityLogModal() { document.getElementById("activityLogModal").classList.add("hidden"); }
 
+    function showPendingApprovalNotice(customMessage) {
+      const banner = document.getElementById("pendingNoticeBanner");
+      const textEl = document.getElementById("pendingNoticeText");
+      const msg = customMessage || "Registered successfully. Pending approval — you cannot log in or access member study materials until permitted.";
+      if (textEl) textEl.textContent = msg;
+      if (banner) banner.classList.remove("hidden");
+    }
+
     function updateVisibilityUI() {
       const pill = document.getElementById("headerPrivacyPill"), lock = document.getElementById("privateLockScreen"), portal = document.getElementById("portalContent");
       const setPrivateBtn = document.getElementById("setPrivateBtn"), setPublicBtn = document.getElementById("setPublicBtn"), adminStatusBadge = document.getElementById("adminVisibilityStatusBadge");
@@ -1017,7 +1081,13 @@
 
     function openAuthModal(mode) { switchAuthMode(mode); document.getElementById("authModal").classList.remove("hidden"); }
     function closeAuthModal() { document.getElementById("authModal").classList.add("hidden"); }
-    function switchAuthMode(m) { document.getElementById("loginForm").classList.toggle("hidden", m !== "login"); document.getElementById("registerForm").classList.toggle("hidden", m === "login"); }
+    function switchAuthMode(m) {
+      const isLogin = m === "login";
+      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("registerForm").classList.toggle("hidden", isLogin);
+      document.getElementById("showLoginTab").className = isLogin ? "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm" : "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600";
+      document.getElementById("showRegTab").className = !isLogin ? "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm" : "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600";
+    }
 
     async function handleRegister(e) {
       e.preventDefault();
@@ -1029,11 +1099,16 @@
       const { data } = await db.rpc("register_user", { p_name: nameVal, p_phone: p, p_password: pass });
       if (!data || !data.ok) { alert(data?.error || "Registration failed."); return; }
 
-      currentUser = { id: data.id, name: data.name, phone: p, is_admin: data.is_admin, is_banned: false, pass };
-      localStorage.setItem("sr_user", JSON.stringify(currentUser));
-      await syncUserDeviceToServer(currentUser);
-      closeAuthModal(); updateAuthUI(); logSystemAction("AUTH", `Registered: ${currentUser.name}`);
-      await loadAllPortalData();
+      currentUser = null;
+      localStorage.removeItem("sr_user");
+      e.target.reset();
+      switchAuthMode("login");
+      closeAuthModal();
+      updateAuthUI();
+      logSystemAction("AUTH_PENDING", `Registered (pending): ${nameVal} (${p})`);
+      const pendingMsg = "Registered successfully. Pending approval — you cannot log in or access study materials until permitted.";
+      showPendingApprovalNotice(pendingMsg);
+      alert(pendingMsg);
     }
 
     async function handleLogin(e) {
@@ -1043,8 +1118,21 @@
 
       if (!await verifyNotPermanentlyBanned(p, "")) return;
       const { data } = await db.rpc("login_user", { p_phone: p, p_password: pass });
-      if (!data || !data.ok) { alert(data?.error || "Login failed."); return; }
+      if (!data || !data.ok) {
+        const errMsg = data?.error || "Login failed. Your account may still be pending approval.";
+        showPendingApprovalNotice(errMsg);
+        alert(errMsg);
+        return;
+      }
 
+      if (data.is_approved === false || data.status === "pending") {
+        const waitMsg = "Account pending approval — you cannot log in or access study materials until permitted.";
+        showPendingApprovalNotice(waitMsg);
+        alert(waitMsg);
+        return;
+      }
+
+      document.getElementById("pendingNoticeBanner")?.classList.add("hidden");
       currentUser = { id: data.id, name: data.name, phone: p, is_admin: data.is_admin, is_banned: Boolean(data.is_banned), pass };
       localStorage.setItem("sr_user", JSON.stringify(currentUser));
       await syncUserDeviceToServer(currentUser);
@@ -1064,7 +1152,7 @@
     }
     async function loadPortalChat() {
       const box = document.getElementById("portalChatList");
-      if (!currentUser) { box.innerHTML = `<div class="text-slate-400 text-center py-4">Log in to join chat.</div>`; return; }
+      if (!currentUser) { box.innerHTML = `<div class="text-slate-400 text-center py-4">Log in as a registered member to join live chat.</div>`; return; }
       const { data } = await db.rpc("get_portal_chat", { p_phone: currentUser.phone, p_password: currentUser.pass });
       if (!data || !data.length) { box.innerHTML = `<div class="text-slate-400 text-center py-4">No chat messages yet.</div>`; return; }
       box.innerHTML = data.map(m => `<div class="bg-white border border-slate-200/80 rounded-xl p-3 mb-2 shadow-sm"><div class="flex justify-between items-center mb-1"><span class="font-bold text-emerald-800">${escapeHtml(m.user_name)}</span><span class="text-[10px] text-slate-400">${new Date(m.created_at).toLocaleTimeString()}</span></div><p class="text-slate-800 leading-relaxed">${escapeHtml(m.message)}</p></div>`).join("");
@@ -1099,6 +1187,8 @@
 
       list.innerHTML = filtered.map(item => {
         const isImg = isImageResource(item);
+        const isVid = isVideoResource(item);
+        const isAud = isAudioResource(item);
         const safeUrl = escapeHtml(item.url || "");
         const safeTitle = escapeHtml(item.title || "");
         const safeTitleJs = safeTitle.replace(/'/g, "\\'");
@@ -1118,6 +1208,18 @@
                 <img src="${safeUrl}" alt="${safeTitle}" class="w-full h-44 object-cover hover:opacity-95 transition" loading="lazy" />
               </div>
             ` : ""}
+            ${isVid && item.url ? `
+              <video controls class="w-full mt-3 rounded-xl border border-slate-200 bg-black max-h-56">
+                <source src="${safeUrl}" type="video/mp4" />
+                Your browser does not support video playback.
+              </video>
+            ` : ""}
+            ${isAud && item.url ? `
+              <audio controls class="w-full mt-3">
+                <source src="${safeUrl}" type="audio/mpeg" />
+                Your browser does not support audio playback.
+              </audio>
+            ` : ""}
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 mt-2">
             <div class="flex items-center gap-2 flex-wrap">
@@ -1125,7 +1227,7 @@
                 <button type="button" onclick="openImageViewer('${safeUrl}', '${safeTitleJs}')" class="bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-[11px] font-bold px-3 py-1.5 rounded-xl transition">👁 View Image</button>
                 <a href="${safeUrl}" download="${dlName}" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold px-3 py-1.5 rounded-xl transition">⬇ Download</a>
               ` : `
-                <a href="${safeUrl}" target="_blank" rel="noopener" class="text-xs font-bold text-indigo-600 underline">Open Link ↗</a>
+                <a href="${safeUrl}" target="_blank" rel="noopener" class="text-xs font-bold text-indigo-600 underline">${isVid || isAud ? "Open / Download ↗" : "Open Link ↗"}</a>
               `}
             </div>
             ${currentUser?.is_admin ? `
@@ -1193,13 +1295,42 @@
 
     async function saveResource(e) {
       e.preventDefault();
+      const saveBtn = document.getElementById("saveResBtn");
       const title = document.getElementById("resTitle").value.trim();
       const category = document.getElementById("resCategory").value;
       const typedUrl = document.getElementById("resUrl").value.trim();
-      const finalUrl = pendingResourceImageDataUrl || typedUrl;
+      let finalUrl = pendingResourceImageDataUrl || typedUrl;
+
+      if (pendingResourceMediaFile) {
+        saveBtn.disabled = true;
+        saveBtn.textContent = "Uploading media...";
+        try {
+          const safeName = `${Date.now()}-${pendingResourceMediaFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+          const { error: uploadError } = await db.storage
+            .from(MEDIA_BUCKET)
+            .upload(safeName, pendingResourceMediaFile, { upsert: false });
+
+          if (uploadError) {
+            alert("Media upload failed: " + uploadError.message);
+            saveBtn.disabled = false;
+            saveBtn.textContent = "Submit Resource";
+            return;
+          }
+
+          const { data: pubData } = db.storage.from(MEDIA_BUCKET).getPublicUrl(safeName);
+          finalUrl = pubData.publicUrl;
+        } catch (err) {
+          alert("Upload error: " + (err?.message || "Unknown error"));
+          saveBtn.disabled = false;
+          saveBtn.textContent = "Submit Resource";
+          return;
+        }
+      }
 
       if (!finalUrl) {
-        alert("Please upload an image or enter a valid Link URL.");
+        alert("Please upload an MP4/MP3/image file or enter a valid Link URL.");
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Submit Resource";
         return;
       }
 
@@ -1211,6 +1342,9 @@
         p_url: finalUrl,
         p_description: document.getElementById("resDesc").value.trim()
       });
+
+      saveBtn.disabled = false;
+      saveBtn.textContent = "Submit Resource";
 
       if (error) {
         alert("Failed to submit resource: " + error.message);
