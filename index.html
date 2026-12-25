@@ -42,6 +42,24 @@
     </div>
   </div>
 
+  <!-- Full-Screen Image Viewer Modal -->
+  <div id="imageViewerModal" class="hidden fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="closeImageViewer()">
+    <div class="max-w-4xl w-full bg-slate-900 border border-white/15 rounded-3xl p-4 shadow-2xl flex flex-col gap-3" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between gap-2">
+        <h3 id="imageViewerTitle" class="text-sm font-bold text-white truncate">Image Preview</h3>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="imageViewerDownloadBtn" href="#" download="study-image.png" class="bg-emerald-500 hover:bg-emerald-600 text-slate-950 text-xs font-extrabold px-3.5 py-1.5 rounded-xl transition">
+            ⬇ Download Image
+          </a>
+          <button type="button" onclick="closeImageViewer()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold text-xs">✕</button>
+        </div>
+      </div>
+      <div class="flex items-center justify-center bg-black/50 rounded-2xl p-2 max-h-[75vh] overflow-auto">
+        <img id="imageViewerImg" src="" alt="Study Resource" class="max-w-full max-h-[70vh] rounded-xl object-contain" />
+      </div>
+    </div>
+  </div>
+
   <!-- Top Navigation -->
   <header class="bg-white/85 backdrop-blur-lg border-b border-indigo-100/80 sticky top-0 z-30 shadow-sm">
     <div class="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
@@ -351,22 +369,22 @@
     </div>
   </div>
 
-  <!-- Add Resource Modal -->
+  <!-- Add Resource Modal (with Image Upload!) -->
   <div id="resourceModal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-40 flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between mb-5">
         <div>
           <h3 class="font-extrabold text-base text-slate-900">Share a Study Resource</h3>
-          <p class="text-xs text-slate-500 mt-0.5">Add notes, PDFs, videos, or helpful links</p>
+          <p class="text-xs text-slate-500 mt-0.5">Add notes, PDFs, images, videos, or helpful links</p>
         </div>
         <button onclick="closeResourceModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 font-bold text-xs">✕</button>
       </div>
       <form onsubmit="saveResource(event)" class="space-y-3.5">
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Category *</label>
-          <select id="resCategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" required>
+          <select id="resCategory" onchange="toggleResourceImagePicker()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" required>
             <option value="Documents">Documents (PDFs, Notes)</option>
-            <option value="Images">Images (Diagrams)</option>
+            <option value="Images">Images (Diagrams, Note Photos)</option>
             <option value="Videos">Videos (YouTube)</option>
             <option value="Links">Links (Websites)</option>
           </select>
@@ -375,8 +393,21 @@
           <label class="block text-xs font-bold text-slate-700 mb-1">Title *</label>
           <input id="resTitle" type="text" placeholder="e.g., Physics Chapter Notes" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" required />
         </div>
+
+        <!-- Upload Image From Device -->
+        <div id="resImageUploadBox" class="bg-purple-50/70 border border-purple-200 rounded-xl p-3 space-y-2">
+          <label class="block text-xs font-bold text-purple-900">📷 Upload Image from Device (Optional)</label>
+          <input id="resImageFile" type="file" accept="image/*" onchange="handleResourceImagePicked(event)"
+                 class="block w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-purple-600 file:text-white hover:file:bg-purple-700 cursor-pointer" />
+          <div id="resImagePreviewWrap" class="hidden pt-1">
+            <img id="resImagePreview" src="" alt="Preview" class="max-h-36 rounded-lg border border-purple-200 object-contain bg-white p-1" />
+            <button type="button" onclick="clearResourceImagePicked()" class="mt-1.5 text-[11px] font-bold text-rose-600 hover:underline">✕ Remove image</button>
+          </div>
+          <p class="text-[10px] text-purple-700">If you upload an image, you don't need to paste a Link URL.</p>
+        </div>
+
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Link URL *</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Link URL <span id="resUrlReqStar">*</span></label>
           <input id="resUrl" type="url" placeholder="https://..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm outline-none" required />
         </div>
         <div>
@@ -483,8 +514,8 @@
 
     const DEFAULT_GEMINI_API_KEY = "";
     const GEMINI_MODELS = [
-      "gemini-3.5-flash-lite",
-      "gemini-3.6-flash"
+      "gemini-2.5-flash",
+      "gemini-2.0-flash"
     ];
 
     if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
@@ -495,6 +526,7 @@
 
     let currentTab = "all";
     let allResources = [];
+    let pendingResourceImageDataUrl = "";
 
     // =========================================================================
     // 1. BROWSER SESSION ID
@@ -744,20 +776,50 @@
     }
 
     // =========================================================================
-    // 4. CLEAN MARKDOWN & LATEX FORMATTER
+    // 4. CLEAN MARKDOWN & LATEX FORMATTER (FIXED)
     // =========================================================================
     function cleanAiText(rawText) {
       if (!rawText) return "";
       let text = String(rawText);
 
-      text = text.replace(/\\frac\{([^}]+)\}\{([^}]+)\}/g, "($1) / ($2)");
-      text = text.replace(/\\sqrt\{([^}]+)\}/g, "√($1)");
-      text = text.replace(/\\pm/g, "±");
-      text = text.replace(/\\times/g, "×");
-      text = text.replace(/\\quad/g, " ");
-      text = text.replace(/\\text\{([^}]+)\}/g, "$1");
-      text = text.replace(/\$([^$]+)\$/g, "$1");
-      text = text.replace(/\$/g, "");
+      // Remove LaTeX block/inline delimiters
+      text = text.replace(/\\\[|\\\]/g, "");
+      text = text.replace(/\\\(|\\\)/g, "");
+
+      // Convert fractions (nested-friendly pass)
+      for (let i = 0; i < 3; i++) {
+        text = text.replace(/\\d?frac\{([^{}]+)\}\{([^{}]+)\}/g, "($1)/($2)");
+      }
+
+      // Square roots & nth roots
+      text = text.replace(/\\sqrt\[([^\]]+)\]\{([^{}]+)\}/g, "$1√($2)");
+      text = text.replace(/\\sqrt\{([^{}]+)\}/g, "√($1)");
+
+      // Common math commands & Greek symbols
+      const replacements = [
+        [/\\pm/g, "±"], [/\\mp/g, "∓"],
+        [/\\times/g, "×"], [/\\cdot/g, "·"], [/\\div/g, "÷"],
+        [/\\leq|\\le/g, "≤"], [/\\geq|\\ge/g, "≥"], [/\\neq|\\ne/g, "≠"],
+        [/\\approx/g, "≈"], [/\\infty/g, "∞"], [/\\degree/g, "°"],
+        [/\\rightarrow|\\to/g, "→"], [/\\Rightarrow/g, "⇒"],
+        [/\\pi/g, "π"], [/\\theta/g, "θ"], [/\\alpha/g, "α"], [/\\beta/g, "β"],
+        [/\\gamma/g, "γ"], [/\\Delta/g, "Δ"], [/\\delta/g, "δ"], [/\\lambda/g, "λ"],
+        [/\\mu/g, "μ"], [/\\sigma/g, "σ"], [/\\omega/g, "ω"], [/\\Omega/g, "Ω"],
+        [/\\left|\\right/g, ""], [/\\quad|\\qquad/g, " "],
+        [/\\text\{([^{}]+)\}/g, "$1"], [/\\mathrm\{([^{}]+)\}/g, "$1"],
+        [/\\mathbf\{([^{}]+)\}/g, "$1"], [/\\vec\{([^{}]+)\}/g, "$1"]
+      ];
+      for (const [pattern, sym] of replacements) {
+        text = text.replace(pattern, sym);
+      }
+
+      // Clean superscripts & subscripts like x^{2} or v_{0}
+      text = text.replace(/\^\{([^{}]+)\}/g, "^($1)");
+      text = text.replace(/_\{([^{}]+)\}/g, "_($1)");
+
+      // Remove remaining dollar signs & stray backslashes before letters
+      text = text.replace(/\$\$/g, "").replace(/\$([^$]+)\$/g, "$1").replace(/\$/g, "");
+      text = text.replace(/\\([a-zA-Z]+)/g, "$1");
 
       return text;
     }
@@ -768,7 +830,88 @@
     }
 
     // =========================================================================
-    // 5. GEMINI AI & PORTAL LOGIC
+    // 5. IMAGE HELPERS (VIEW & DOWNLOAD)
+    // =========================================================================
+    function isImageResource(item) {
+      if (!item) return false;
+      const url = String(item.url || "").trim();
+      return item.category === "Images"
+        || url.startsWith("data:image/")
+        || /\.(png|jpe?g|gif|webp|bmp|svg)(\?.*)?$/i.test(url);
+    }
+
+    function safeFilename(title) {
+      return String(title || "study-image").replace(/[^a-z0-9-_]+/gi, "_").slice(0, 50) + ".jpg";
+    }
+
+    function openImageViewer(url, title) {
+      const modal = document.getElementById("imageViewerModal");
+      const img = document.getElementById("imageViewerImg");
+      const titleEl = document.getElementById("imageViewerTitle");
+      const dlBtn = document.getElementById("imageViewerDownloadBtn");
+      img.src = url;
+      titleEl.textContent = title || "Image Preview";
+      dlBtn.href = url;
+      dlBtn.download = safeFilename(title);
+      modal.classList.remove("hidden");
+    }
+
+    function closeImageViewer() {
+      document.getElementById("imageViewerModal").classList.add("hidden");
+      document.getElementById("imageViewerImg").src = "";
+    }
+
+    function toggleResourceImagePicker() {
+      const urlInput = document.getElementById("resUrl");
+      const star = document.getElementById("resUrlReqStar");
+      if (pendingResourceImageDataUrl) {
+        urlInput.required = false;
+        star.textContent = "(Optional — image uploaded)";
+      } else {
+        urlInput.required = true;
+        star.textContent = "*";
+      }
+    }
+
+    function handleResourceImagePicked(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1200;
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            const ratio = Math.min(maxDim / width, maxDim / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          canvas.getContext("2d").drawImage(img, 0, 0, width, height);
+          pendingResourceImageDataUrl = canvas.toDataURL("image/jpeg", 0.78);
+          document.getElementById("resImagePreview").src = pendingResourceImageDataUrl;
+          document.getElementById("resImagePreviewWrap").classList.remove("hidden");
+          document.getElementById("resCategory").value = "Images";
+          toggleResourceImagePicker();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearResourceImagePicked() {
+      pendingResourceImageDataUrl = "";
+      document.getElementById("resImageFile").value = "";
+      document.getElementById("resImagePreview").src = "";
+      document.getElementById("resImagePreviewWrap").classList.add("hidden");
+      toggleResourceImagePicker();
+    }
+
+    // =========================================================================
+    // 6. GEMINI AI & PORTAL LOGIC
     // =========================================================================
     let geminiAttachedFile = null, geminiAttachedBase64 = null, geminiAttachedMime = "", geminiExtractedText = "", geminiChatHistory = [];
     let isPortalPublic = false;
@@ -852,7 +995,7 @@
       const apiKey = getGeminiApiKey();
       if (!apiKey) { openAiKeyModal(); throw new Error("Please set your Gemini API key."); }
       const systemInstruction =
-        "You are a fast, helpful AI tutor and assistant. Answer every question clearly, accurately, and concisely. Keep responses well-structured with short bullet points unless the user asks for full detail.";
+        "You are a fast, helpful AI tutor and assistant. Do NOT use LaTeX syntax (like \\frac, \\sqrt, or $). Write math using clean plain Unicode symbols like √(x), a/b, x², ×, ÷, ±, π, θ. Keep responses concise and well-structured.";
       const userParts = [{ text: userPrompt }];
       if (includeAttachment && geminiAttachedFile) {
         if (geminiAttachedBase64 && (geminiAttachedMime.startsWith("image/") || geminiAttachedMime === "application/pdf")) {
@@ -1105,60 +1248,126 @@
 
     function renderResources() {
       const list = document.getElementById("resourcesList"), query = (document.getElementById("searchInput")?.value || "").toLowerCase().trim();
-      const filtered = allResources.filter(r => (currentTab === "all" || r.category === currentTab) && (!query || r.title.toLowerCase().includes(query)));
+      const filtered = allResources.filter(r => (currentTab === "all" || r.category === currentTab) && (!query || (r.title || "").toLowerCase().includes(query)));
       if (!filtered.length) { list.innerHTML = `<div class="col-span-2 bg-white border rounded-2xl p-8 text-center text-slate-500">No materials found.</div>`; return; }
 
-      list.innerHTML = filtered.map(item => `
+      list.innerHTML = filtered.map(item => {
+        const isImg = isImageResource(item);
+        const safeUrl = escapeHtml(item.url || "");
+        const safeTitle = escapeHtml(item.title || "");
+        const safeTitleJs = safeTitle.replace(/'/g, "\\'");
+        const safeId = escapeHtml(item.id || "");
+        const dlName = escapeHtml(safeFilename(item.title));
+
+        return `
         <div class="bg-white border rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-3">
           <div>
             <div class="flex items-start justify-between gap-2">
-              <strong class="text-slate-900 text-sm">${escapeHtml(item.title)}</strong>
+              <strong class="text-slate-900 text-sm">${safeTitle}</strong>
               <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2.5 py-0.5 rounded-full shrink-0">${escapeHtml(item.category)}</span>
             </div>
             <p class="text-xs text-slate-600 mt-1">${escapeHtml(item.description || "")}</p>
+            ${isImg && item.url ? `
+              <div class="mt-3 rounded-xl overflow-hidden border border-slate-200 bg-slate-50 cursor-pointer" onclick="openImageViewer('${safeUrl}', '${safeTitleJs}')">
+                <img src="${safeUrl}" alt="${safeTitle}" class="w-full h-44 object-cover hover:opacity-95 transition" loading="lazy" />
+              </div>
+            ` : ""}
           </div>
-          <div class="flex items-center justify-between pt-2 border-t border-slate-100 mt-2">
-            <a href="${escapeHtml(item.url)}" target="_blank" class="text-xs font-bold text-indigo-600 underline">Open Link ↗</a>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 mt-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              ${isImg && item.url ? `
+                <button type="button" onclick="openImageViewer('${safeUrl}', '${safeTitleJs}')"
+                        class="bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 text-[11px] font-bold px-3 py-1.5 rounded-xl transition">
+                  👁 View Image
+                </button>
+                <a href="${safeUrl}" download="${dlName}"
+                   class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-bold px-3 py-1.5 rounded-xl transition">
+                  ⬇ Download
+                </a>
+              ` : `
+                <a href="${safeUrl}" target="_blank" rel="noopener" class="text-xs font-bold text-indigo-600 underline">Open Link ↗</a>
+              `}
+            </div>
             ${currentUser?.is_admin ? `
-              <button onclick="deleteApprovedResource('${escapeHtml(item.id)}', '${escapeHtml(item.title).replace(/'/g, "\\'")}')"
+              <button type="button" onclick="deleteApprovedResource('${safeId}', '${safeTitleJs}')"
                       class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold px-3 py-1.5 rounded-xl transition active:scale-95">
                 🗑️ Delete Content
               </button>
             ` : ""}
           </div>
-        </div>
-      `).join("");
+        </div>`;
+      }).join("");
     }
 
+    // FIXED: Direct DELETE on public.batch_resources (no broken RPC dependency)
     async function deleteApprovedResource(resourceId, resourceTitle) {
       if (!currentUser?.is_admin) { alert("Only administrators can delete published content."); return; }
       if (!confirm(`Permanently delete "${resourceTitle}" from the website?`)) return;
 
       try {
-        const { data, error } = await db.rpc("admin_delete_approved_resource", {
-          p_admin_phone: currentUser.phone,
-          p_admin_password: currentUser.pass,
-          p_resource_id: resourceId
-        });
+        const { error } = await db
+          .from("batch_resources")
+          .delete()
+          .eq("id", resourceId);
 
-        if (error || (data && !data.ok)) { alert(data?.error || "Failed to delete resource."); return; }
+        if (error) {
+          console.error("Direct delete failed:", error);
+          alert("Failed to delete resource: " + error.message);
+          return;
+        }
+
+        allResources = allResources.filter(r => String(r.id) !== String(resourceId));
+        renderResources();
         logSystemAction("RESOURCE_DELETE", `Deleted published resource: "${resourceTitle}"`);
         alert("Content deleted successfully!");
         await loadResources();
       } catch (err) {
-        alert("An error occurred while deleting the content.");
+        console.error("Delete exception:", err);
+        alert("Failed to delete resource: " + (err?.message || "Unknown error"));
       }
     }
 
-    function openResourceModal() { if (currentUser && !currentUser.is_banned) document.getElementById("resourceModal").classList.remove("hidden"); }
+    function openResourceModal() {
+      if (currentUser && !currentUser.is_banned) {
+        clearResourceImagePicked();
+        document.getElementById("resourceModal").classList.remove("hidden");
+      }
+    }
     function closeResourceModal() { document.getElementById("resourceModal").classList.add("hidden"); }
+
     async function saveResource(e) {
       e.preventDefault();
-      const title = document.getElementById("resTitle").value;
-      await db.rpc("submit_resource", { p_phone: currentUser.phone, p_password: currentUser.pass, p_title: title, p_category: document.getElementById("resCategory").value, p_url: document.getElementById("resUrl").value, p_description: document.getElementById("resDesc").value });
-      closeResourceModal(); e.target.reset(); loadResources();
+      const title = document.getElementById("resTitle").value.trim();
+      const category = document.getElementById("resCategory").value;
+      const typedUrl = document.getElementById("resUrl").value.trim();
+      const finalUrl = pendingResourceImageDataUrl || typedUrl;
+
+      if (!finalUrl) {
+        alert("Please upload an image or enter a valid Link URL.");
+        return;
+      }
+
+      const { error } = await db.rpc("submit_resource", {
+        p_phone: currentUser.phone,
+        p_password: currentUser.pass,
+        p_title: title,
+        p_category: category,
+        p_url: finalUrl,
+        p_description: document.getElementById("resDesc").value.trim()
+      });
+
+      if (error) {
+        alert("Failed to submit resource: " + error.message);
+        return;
+      }
+
+      clearResourceImagePicked();
+      closeResourceModal();
+      e.target.reset();
+      await loadResources();
       alert("Submitted successfully!");
     }
+
     function openAdminModal() { document.getElementById("adminModal").classList.remove("hidden"); refreshAdminDashboard(false); }
     function closeAdminModal() { document.getElementById("adminModal").classList.add("hidden"); }
 
@@ -1172,7 +1381,10 @@
 
     async function rejectSubmission(resId) {
       if (!currentUser?.is_admin) return;
-      await db.rpc("admin_delete_resource", { p_admin_phone: currentUser.phone, p_admin_password: currentUser.pass, p_resource_id: resId });
+      const { error } = await db.from("batch_resources").delete().eq("id", resId);
+      if (error) {
+        await db.rpc("admin_delete_resource", { p_admin_phone: currentUser.phone, p_admin_password: currentUser.pass, p_resource_id: resId });
+      }
       logSystemAction("RESOURCE", `Rejected/Deleted resource ID: ${resId}`);
       await refreshAdminDashboard(false);
       await loadResources();
@@ -1279,3 +1491,4 @@
   </script>
 </body>
 </html>
+ 
