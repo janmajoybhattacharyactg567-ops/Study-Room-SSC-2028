@@ -1159,16 +1159,23 @@
           return;
         }
 
-        const deletedCount = Number(res.data ?? 0);
+        const payload = res.data;
+        const deletedCount = typeof payload === "object" && payload !== null
+          ? Number(payload.deleted_count ?? 0)
+          : Number(payload ?? 0);
+
         if (deletedCount <= 0) {
-          alert("No matching content row was deleted in batch_resources.");
+          alert(
+            "No matching content row was deleted in batch_resources. " +
+            JSON.stringify({ id: resourceId, title, url, rpcData: payload })
+          );
           await loadResources();
           return;
         }
 
         allResources = allResources.filter(r => String(r.id) !== String(resourceId));
         renderResources();
-        logSystemAction("RESOURCE_DELETE", `Deleted ${deletedCount} row(s) for: "${title}"`);
+        logSystemAction("RESOURCE_DELETE", `Deleted ${deletedCount} row(s) (${payload?.matched_by || "match"}) for: "${title}"`);
         alert("Content deleted successfully!");
         await loadResources();
       } catch (err) {
