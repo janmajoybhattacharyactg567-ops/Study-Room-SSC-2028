@@ -514,8 +514,11 @@
 
     const DEFAULT_GEMINI_API_KEY = "";
     const GEMINI_MODELS = [
-      "gemini-2.5-flash",
-      "gemini-2.0-flash"
+      "gemini-4-hydrogen",
+      "gemini-3.5-flash-lite",
+      "gemini-3.6-flash",
+      "gemini-3.1-flash-lite",
+      "gemini-3.8-flash"
     ];
 
     if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
@@ -527,10 +530,6 @@
     let currentTab = "all";
     let allResources = [];
     let pendingResourceImageDataUrl = "";
-
-    function isValidUuid(val) {
-      return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(val || "").trim());
-    }
 
     function getDetailedDeviceInfo() {
       const ua = navigator.userAgent || "";
@@ -1287,12 +1286,14 @@
       if (!confirm(`Permanently delete "${resourceTitle}" from the website?`)) return;
 
       const targetItem = allResources.find((r) => String(r.id) === String(resourceId));
+      const cleanTitle = targetItem?.title || resourceTitle || "";
+      const cleanUrl = targetItem?.url || "";
 
       try {
         const rpcRes = await db.rpc("delete_batch_resource_safe", {
           p_id: String(resourceId || ""),
-          p_title: targetItem?.title || resourceTitle || null,
-          p_url: targetItem?.url || null,
+          p_title: cleanTitle || null,
+          p_url: cleanUrl || null
         });
 
         if (rpcRes.error) {
@@ -1300,11 +1301,7 @@
           return;
         }
 
-        const deletedCount =
-          typeof rpcRes.data === "number"
-            ? rpcRes.data
-            : Number(rpcRes.data?.deleted_count ?? rpcRes.data ?? 0);
-
+        const deletedCount = Number(rpcRes.data ?? 0);
         if (deletedCount <= 0) {
           alert("No matching content row was deleted in batch_resources.");
           await loadResources();
@@ -1313,12 +1310,13 @@
 
         allResources = allResources.filter((r) => {
           if (String(r.id) === String(resourceId)) return false;
-          if (targetItem && r.title === targetItem.title && r.url === targetItem.url) return false;
+          if (cleanUrl && r.url === cleanUrl) return false;
+          if (cleanTitle && r.title === cleanTitle) return false;
           return true;
         });
 
         renderResources();
-        logSystemAction("RESOURCE_DELETE", `Deleted ${deletedCount} row(s) for: "${resourceTitle}"`);
+        logSystemAction("RESOURCE_DELETE", `Deleted ${deletedCount} row(s) for: "${cleanTitle}"`);
         alert("Content deleted successfully!");
         await loadResources();
       } catch (err) {
