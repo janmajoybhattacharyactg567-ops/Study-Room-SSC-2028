@@ -1297,7 +1297,6 @@
       }).join("");
     }
 
-    // FIXED: Handles both UUID IDs and numeric/non-UUID IDs like "3" or "5"
     async function deleteApprovedResource(resourceId, resourceTitle) {
       if (!currentUser?.is_admin) { alert("Only administrators can delete published content."); return; }
       if (!confirm(`Permanently delete "${resourceTitle}" from the website?`)) return;
@@ -1305,27 +1304,38 @@
       const targetItem = allResources.find(r => String(r.id) === String(resourceId));
 
       try {
-        let error = null;
+        const rpcRes = await db.rpc("delete_batch_resource_safe", {
+          p_id: String(resourceId || ""),
+          p_title: targetItem?.title || resourceTitle || null,
+          p_url: targetItem?.url || null
+        });
 
+        if (!rpcRes.error) {
+          allResources = allResources.filter(r => {
+            if (String(r.id) === String(resourceId)) return false;
+            if (targetItem && r.title === targetItem.title && r.url === targetItem.url) return false;
+            return true;
+          });
+          renderResources();
+          logSystemAction("RESOURCE_DELETE", `Deleted published resource: "${resourceTitle}"`);
+          alert("Content deleted successfully!");
+          await loadResources();
+          return;
+        }
+
+        let error = null;
         if (isValidUuid(resourceId)) {
           const res = await db.from("batch_resources").delete().eq("id", resourceId);
           error = res.error;
-        } else {
-          // Non-UUID ID (such as "3" or "5"): match by title & url if available
-          let query = db.from("batch_resources").delete();
-          if (targetItem?.title && targetItem?.url) {
-            query = query.eq("title", targetItem.title).eq("url", targetItem.url);
-          } else if (resourceTitle) {
-            query = query.eq("title", resourceTitle);
-          } else {
-            query = query.eq("id", resourceId);
-          }
-          const res = await query;
+        } else if (targetItem?.title && targetItem?.url) {
+          const res = await db.from("batch_resources").delete().eq("title", targetItem.title).eq("url", targetItem.url);
+          error = res.error;
+        } else if (resourceTitle) {
+          const res = await db.from("batch_resources").delete().eq("title", resourceTitle);
           error = res.error;
         }
 
         if (error) {
-          console.error("Delete failed:", error);
           alert("Failed to delete resource: " + error.message);
           return;
         }
@@ -1341,7 +1351,6 @@
         alert("Content deleted successfully!");
         await loadResources();
       } catch (err) {
-        console.error("Delete exception:", err);
         alert("Failed to delete resource: " + (err?.message || "Unknown error"));
       }
     }
@@ -1400,12 +1409,8 @@
 
     async function rejectSubmission(resId) {
       if (!currentUser?.is_admin) return;
-      if (isValidUuid(resId)) {
-        const { error } = await db.from("batch_resources").delete().eq("id", resId);
-        if (error) {
-          await db.rpc("admin_delete_resource", { p_admin_phone: currentUser.phone, p_admin_password: currentUser.pass, p_resource_id: resId });
-        }
-      } else {
+      const rpcRes = await db.rpc("delete_batch_resource_safe", { p_id: String(resId || ""), p_title: null, p_url: null });
+      if (rpcRes.error) {
         await db.rpc("admin_delete_resource", { p_admin_phone: currentUser.phone, p_admin_password: currentUser.pass, p_resource_id: resId });
       }
       logSystemAction("RESOURCE", `Rejected/Deleted resource ID: ${resId}`);
