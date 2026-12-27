@@ -77,10 +77,10 @@
           📋 Activity Log
           <span id="logAlertDot" class="hidden absolute -top-1.5 -right-1.5 w-3 h-3 rounded-full bg-rose-500 ring-2 ring-white"></span>
         </button>
-        <button id="aiChatHubHeaderBtn" onclick="openAiChatHubModal()" class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-md transition active:scale-95 flex items-center gap-1.5">
+        <button id="aiChatHubHeaderBtn" onclick="openAiChatHubModal()" class="hidden bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-md transition active:scale-95 flex items-center gap-1.5">
           <span>🤖 AI Chat Box</span>
         </button>
-        <button id="addResHeaderBtn" onclick="openResourceModal()" class="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-md transition active:scale-95">+ Add Resource</button>
+        <button id="addResHeaderBtn" onclick="openResourceModal()" class="hidden bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-md transition active:scale-95">+ Add Resource</button>
       </div>
     </div>
   </header>
@@ -107,7 +107,7 @@
       </div>
     </div>
 
-    <div id="portalContent">
+    <div id="portalContent" class="hidden">
       <div class="relative overflow-hidden bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 rounded-2xl p-5 mb-7 text-white shadow-xl">
         <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -395,6 +395,7 @@
       </div>
 
       <div class="overflow-y-auto pr-1 space-y-5 flex-1">
+        <!-- 1. Portal Visibility Mode -->
         <div class="bg-indigo-50/70 border border-indigo-200/80 rounded-2xl p-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -411,6 +412,7 @@
           </div>
         </div>
 
+        <!-- 2. Pending Content Submissions -->
         <div>
           <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-600 mb-2.5">Pending Content Submissions</h4>
           <div id="adminPendingList" class="divide-y divide-slate-100 border border-amber-200/70 bg-amber-50/30 rounded-2xl text-xs overflow-hidden">
@@ -418,6 +420,15 @@
           </div>
         </div>
 
+        <!-- 3. Pending Registered Members -->
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 mb-2.5">Pending Registered Members</h4>
+          <div id="adminPendingUsersList" class="space-y-3 border border-emerald-200/80 bg-emerald-50/30 rounded-2xl p-3.5 text-xs">
+            <div class="p-3 text-slate-400 text-center">Loading pending registered members...</div>
+          </div>
+        </div>
+
+        <!-- 4. Registered Members & Session Info -->
         <div>
           <h4 class="text-xs font-extrabold uppercase tracking-wider text-indigo-900 mb-2.5">Registered Members &amp; Session Info</h4>
           <div id="adminUsersList" class="space-y-3.5 pb-4">
@@ -547,7 +558,7 @@
 
     async function manageMemberApproval(targetPhone, targetName, action) {
       if (!currentUser?.is_admin) return;
-      const label = action === "approve" ? "approve" : "reject / unapprove";
+      const label = action === "approve" ? "approve" : "reject";
       if (!confirm(`Are you sure you want to ${label} "${targetName}" (${targetPhone})?`)) return;
 
       const { data, error } = await db.rpc("admin_manage_user", {
@@ -562,7 +573,7 @@
         return;
       }
 
-      logSystemAction("MEMBER_APPROVAL", `${action === "approve" ? "Approved" : "Rejected/Unapproved"} member: ${targetName} (${targetPhone})`);
+      logSystemAction("MEMBER_APPROVAL", `${action === "approve" ? "Approved" : "Rejected"} member: ${targetName} (${targetPhone})`);
       await refreshAdminDashboard(false);
     }
 
@@ -881,7 +892,13 @@
       throw new Error("Unsupported file type.");
     }
 
-    function openAiChatHubModal() { document.getElementById("aiChatHubModal").classList.remove("hidden"); }
+    function openAiChatHubModal() {
+      if (!isPortalPublic && !currentUser) {
+        openAuthModal("login");
+        return;
+      }
+      document.getElementById("aiChatHubModal").classList.remove("hidden");
+    }
     function closeAiChatHubModal() { document.getElementById("aiChatHubModal").classList.add("hidden"); }
 
     function openAiKeyModal() {
@@ -1049,22 +1066,40 @@
     }
 
     function updateVisibilityUI() {
-      const pill = document.getElementById("headerPrivacyPill"), lock = document.getElementById("privateLockScreen"), portal = document.getElementById("portalContent");
-      const setPrivateBtn = document.getElementById("setPrivateBtn"), setPublicBtn = document.getElementById("setPublicBtn"), adminStatusBadge = document.getElementById("adminVisibilityStatusBadge");
+      const pill = document.getElementById("headerPrivacyPill");
+      const lock = document.getElementById("privateLockScreen");
+      const portal = document.getElementById("portalContent");
+      const aiBtn = document.getElementById("aiChatHubHeaderBtn");
+      const aiModal = document.getElementById("aiChatHubModal");
+      const setPrivateBtn = document.getElementById("setPrivateBtn");
+      const setPublicBtn = document.getElementById("setPublicBtn");
+      const adminStatusBadge = document.getElementById("adminVisibilityStatusBadge");
 
       if (isPortalPublic) {
-        pill.textContent = "PUBLIC"; pill.className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
+        pill.textContent = "PUBLIC";
+        pill.className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800";
         if (adminStatusBadge) { adminStatusBadge.textContent = "ACTIVE: PUBLIC"; adminStatusBadge.className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-600 text-white"; }
         if (setPublicBtn) setPublicBtn.className = "px-4 py-2 rounded-lg text-xs font-extrabold bg-emerald-600 text-white shadow-md transition-all";
         if (setPrivateBtn) setPrivateBtn.className = "px-4 py-2 rounded-lg text-xs font-extrabold text-slate-600 transition-all";
       } else {
-        pill.textContent = "PRIVATE"; pill.className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800";
+        pill.textContent = "PRIVATE";
+        pill.className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800";
         if (adminStatusBadge) { adminStatusBadge.textContent = "ACTIVE: PRIVATE"; adminStatusBadge.className = "text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-indigo-600 text-white"; }
         if (setPrivateBtn) setPrivateBtn.className = "px-4 py-2 rounded-lg text-xs font-extrabold bg-indigo-600 text-white shadow-md transition-all";
         if (setPublicBtn) setPublicBtn.className = "px-4 py-2 rounded-lg text-xs font-extrabold text-slate-600 transition-all";
       }
-      if (!isPortalPublic && !currentUser) { lock.classList.remove("hidden"); portal.classList.add("hidden"); }
-      else { lock.classList.add("hidden"); portal.classList.remove("hidden"); }
+
+      const isLocked = !isPortalPublic && !currentUser;
+      if (isLocked) {
+        lock.classList.remove("hidden");
+        portal.classList.add("hidden");
+        if (aiBtn) aiBtn.classList.add("hidden");
+        if (aiModal) aiModal.classList.add("hidden");
+      } else {
+        lock.classList.add("hidden");
+        portal.classList.remove("hidden");
+        if (aiBtn) aiBtn.classList.remove("hidden");
+      }
     }
 
     async function fetchPortalStatus() { const { data } = await db.rpc("get_portal_status"); if (data) isPortalPublic = Boolean(data.is_public); updateVisibilityUI(); }
@@ -1411,6 +1446,7 @@
       });
 
       const usersListEl = document.getElementById("adminUsersList");
+      const pendingUsersListEl = document.getElementById("adminPendingUsersList");
       const pendingListEl = document.getElementById("adminPendingList");
 
       if (error || !data || !data.ok) {
@@ -1433,24 +1469,55 @@
             </div>
             <div class="flex gap-1.5 shrink-0">
               <button onclick="approveSubmission('${escapeHtml(p.id)}')" class="bg-emerald-600 text-white px-2.5 py-1.5 rounded-lg font-bold text-[11px]">Approve</button>
-              <button onclick="rejectSubmission('${escapeHtml(p.id)}')" class="bg-rose-600 text-white px-2.5 py-1.5 rounded-lg font-bold text-[11px]">Delete</button>
+              <button onclick="rejectSubmission('${escapeHtml(p.id)}')" class="bg-rose-600 text-white px-2.5 py-1.5 rounded-lg font-bold text-[11px]">Reject</button>
             </div>
           </div>
         `).join("");
       }
 
-      if (!data.users || data.users.length === 0) {
+      const allUsers = Array.isArray(data.users) ? data.users : [];
+      const pendingMembers = allUsers.filter(u => {
+        const isSelf = u.phone === currentUser.phone;
+        if (isSelf || u.is_admin) return false;
+        if (typeof u.is_approved === "boolean") return !u.is_approved;
+        if (typeof u.status === "string" && u.status.trim() !== "") return u.status.toLowerCase() !== "approved";
+        return false;
+      });
+
+      if (pendingUsersListEl) {
+        if (pendingMembers.length === 0) {
+          pendingUsersListEl.innerHTML = `<div class="p-3 text-slate-500 text-center text-xs">No pending registered members waiting for approval.</div>`;
+        } else {
+          pendingUsersListEl.innerHTML = pendingMembers.map(u => {
+            const safeName = escapeHtml(u.name).replace(/'/g, "\\'");
+            const safePhone = escapeHtml(u.phone).replace(/'/g, "\\'");
+            return `
+            <div class="p-3.5 bg-white border border-emerald-200/80 rounded-xl shadow-sm flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="font-extrabold text-slate-900 text-xs">${escapeHtml(u.name)} <span class="text-slate-500 font-semibold">(${escapeHtml(u.phone)})</span></div>
+                <div class="text-[10px] font-bold text-amber-700 mt-0.5">Status: ${escapeHtml((u.status || "PENDING").toUpperCase())}</div>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="manageMemberApproval('${safePhone}', '${safeName}', 'approve')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl">Approve</button>
+                <button type="button" onclick="manageMemberApproval('${safePhone}', '${safeName}', 'reject')" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold px-3 py-1.5 rounded-xl">Reject</button>
+              </div>
+            </div>`;
+          }).join("");
+        }
+      }
+
+      if (allUsers.length === 0) {
         usersListEl.innerHTML = `<div class="p-6 bg-slate-50 border border-slate-200 rounded-2xl text-center text-xs text-slate-500">No registered members found yet.</div>`;
         return;
       }
 
-      usersListEl.innerHTML = data.users.map(u => {
+      usersListEl.innerHTML = allUsers.map(u => {
         const isSelf = u.phone === currentUser.phone;
         const safeName = escapeHtml(u.name).replace(/'/g, "\\'");
-        const safePhone = escapeHtml(u.phone).replace(/'/g, "\\'");
         const safeDevId = escapeHtml(u.device_id || "").replace(/'/g, "\\'");
         const isBanned = Boolean(u.is_banned);
-        const isApproved = u.is_approved === true || u.status === "approved";
+        const hasExplicitApproval = typeof u.is_approved === "boolean" || (typeof u.status === "string" && u.status.trim() !== "");
+        const isApproved = !hasExplicitApproval || u.is_approved === true || (u.status || "").toLowerCase() === "approved";
         const devInfo = u.device_details || (isSelf ? CURRENT_DEVICE_DETAILS : "Not recorded");
         const sessionLabel = u.device_id || (isSelf ? CURRENT_SESSION_ID : "Not recorded");
 
@@ -1461,7 +1528,7 @@
               <span class="font-extrabold text-slate-900 text-sm">${escapeHtml(u.name)}</span>
               <span class="text-slate-600 font-semibold ml-1 text-xs">(${escapeHtml(u.phone)})</span>
               ${u.is_admin ? `<span class="ml-1.5 text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">ADMIN</span>` : ""}
-              ${isApproved ? `<span class="ml-1.5 text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">APPROVED</span>` : `<span class="ml-1.5 text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">${escapeHtml((u.status || "PENDING").toUpperCase())}</span>`}
+              ${!isApproved ? `<span class="ml-1.5 text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">${escapeHtml((u.status || "PENDING").toUpperCase())}</span>` : ""}
               ${isBanned ? `<span class="ml-1.5 text-[10px] font-extrabold bg-rose-100 text-rose-800 px-2 py-0.5 rounded">BANNED</span>` : ""}
             </div>
             ${isSelf ? `<span class="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded">Your Account</span>` : ""}
@@ -1474,8 +1541,6 @@
 
           ${!isSelf ? `
           <div class="flex flex-wrap gap-2 pt-1 border-t border-slate-100">
-            <button type="button" onclick="manageMemberApproval('${safePhone}', '${safeName}', 'approve')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-2 rounded-xl">✅ Approve</button>
-            <button type="button" onclick="manageMemberApproval('${safePhone}', '${safeName}', 'reject')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold px-3 py-2 rounded-xl">⛔ Reject / Unapprove</button>
             <button type="button" onclick="toggleMemberAdminRole('${escapeHtml(u.id)}', '${safeName}', ${!u.is_admin})" class="${u.is_admin ? 'bg-slate-200 text-slate-800' : 'bg-amber-500 text-white'} text-xs font-extrabold px-3 py-2 rounded-xl">${u.is_admin ? '⬇️ Remove Admin' : '👑 Make Admin'}</button>
             <button type="button" onclick="toggleMemberSoftBan('${escapeHtml(u.id)}', '${safeName}', ${!isBanned})" class="${isBanned ? 'bg-emerald-600 text-white' : 'bg-orange-600 text-white'} text-xs font-extrabold px-3 py-2 rounded-xl">${isBanned ? '✅ Unban' : '⏸️ Ban'}</button>
             <button type="button" onclick="removeMemberCleanly('${escapeHtml(u.id)}', '${safeName}', '${escapeHtml(u.phone)}')" class="bg-slate-700 text-white text-xs font-extrabold px-3 py-2 rounded-xl">🗑️ Remove</button>
@@ -1498,4 +1563,3 @@
   </script>
 </body>
 </html>
-
