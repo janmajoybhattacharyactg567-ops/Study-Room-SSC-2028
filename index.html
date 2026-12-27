@@ -545,6 +545,27 @@
       return true;
     }
 
+    async function manageMemberApproval(targetPhone, targetName, action) {
+      if (!currentUser?.is_admin) return;
+      const label = action === "approve" ? "approve" : "reject / unapprove";
+      if (!confirm(`Are you sure you want to ${label} "${targetName}" (${targetPhone})?`)) return;
+
+      const { data, error } = await db.rpc("admin_manage_user", {
+        p_admin_phone: currentUser.phone,
+        p_admin_password: currentUser.pass,
+        p_target_phone: targetPhone,
+        p_action: action
+      });
+
+      if (error || (data && data.ok === false)) {
+        alert(error?.message || data?.error || `Failed to ${label} member.`);
+        return;
+      }
+
+      logSystemAction("MEMBER_APPROVAL", `${action === "approve" ? "Approved" : "Rejected/Unapproved"} member: ${targetName} (${targetPhone})`);
+      await refreshAdminDashboard(false);
+    }
+
     async function toggleMemberAdminRole(targetId, targetName, makeAdmin) {
       if (!currentUser?.is_admin) return;
       if (!confirm(`Are you sure you want to ${makeAdmin ? "promote" : "demote"} "${targetName}"?`)) return;
@@ -1013,7 +1034,7 @@
       a.click();
     }
     function openActivityLogModal() {
-      if (!currentUser?.is_admin) { alert("Restricted to batch administrators."); return; }
+      if (!currentUser?.is_admin) { alert("Only admins can view logs."); return; }
       document.getElementById("activityLogModal").classList.remove("hidden");
       renderActivityLogsUI();
     }
@@ -1426,8 +1447,10 @@
       usersListEl.innerHTML = data.users.map(u => {
         const isSelf = u.phone === currentUser.phone;
         const safeName = escapeHtml(u.name).replace(/'/g, "\\'");
+        const safePhone = escapeHtml(u.phone).replace(/'/g, "\\'");
         const safeDevId = escapeHtml(u.device_id || "").replace(/'/g, "\\'");
         const isBanned = Boolean(u.is_banned);
+        const isApproved = u.is_approved === true || u.status === "approved";
         const devInfo = u.device_details || (isSelf ? CURRENT_DEVICE_DETAILS : "Not recorded");
         const sessionLabel = u.device_id || (isSelf ? CURRENT_SESSION_ID : "Not recorded");
 
@@ -1438,6 +1461,7 @@
               <span class="font-extrabold text-slate-900 text-sm">${escapeHtml(u.name)}</span>
               <span class="text-slate-600 font-semibold ml-1 text-xs">(${escapeHtml(u.phone)})</span>
               ${u.is_admin ? `<span class="ml-1.5 text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">ADMIN</span>` : ""}
+              ${isApproved ? `<span class="ml-1.5 text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">APPROVED</span>` : `<span class="ml-1.5 text-[10px] font-extrabold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">${escapeHtml((u.status || "PENDING").toUpperCase())}</span>`}
               ${isBanned ? `<span class="ml-1.5 text-[10px] font-extrabold bg-rose-100 text-rose-800 px-2 py-0.5 rounded">BANNED</span>` : ""}
             </div>
             ${isSelf ? `<span class="text-[10px] font-bold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded">Your Account</span>` : ""}
@@ -1450,6 +1474,8 @@
 
           ${!isSelf ? `
           <div class="flex flex-wrap gap-2 pt-1 border-t border-slate-100">
+            <button type="button" onclick="manageMemberApproval('${safePhone}', '${safeName}', 'approve')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold px-3 py-2 rounded-xl">✅ Approve</button>
+            <button type="button" onclick="manageMemberApproval('${safePhone}', '${safeName}', 'reject')" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-extrabold px-3 py-2 rounded-xl">⛔ Reject / Unapprove</button>
             <button type="button" onclick="toggleMemberAdminRole('${escapeHtml(u.id)}', '${safeName}', ${!u.is_admin})" class="${u.is_admin ? 'bg-slate-200 text-slate-800' : 'bg-amber-500 text-white'} text-xs font-extrabold px-3 py-2 rounded-xl">${u.is_admin ? '⬇️ Remove Admin' : '👑 Make Admin'}</button>
             <button type="button" onclick="toggleMemberSoftBan('${escapeHtml(u.id)}', '${safeName}', ${!isBanned})" class="${isBanned ? 'bg-emerald-600 text-white' : 'bg-orange-600 text-white'} text-xs font-extrabold px-3 py-2 rounded-xl">${isBanned ? '✅ Unban' : '⏸️ Ban'}</button>
             <button type="button" onclick="removeMemberCleanly('${escapeHtml(u.id)}', '${safeName}', '${escapeHtml(u.phone)}')" class="bg-slate-700 text-white text-xs font-extrabold px-3 py-2 rounded-xl">🗑️ Remove</button>
@@ -1472,3 +1498,4 @@
   </script>
 </body>
 </html>
+
